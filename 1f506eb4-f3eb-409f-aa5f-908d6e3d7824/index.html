@@ -2,6 +2,40 @@
 <html lang="hi">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
+<script>(()=>{if(window.claude&&window.claude.use)return;
+const CFG='gs-sync',REPO_DEF='latestnews6769/6769261226-d',FILE='highlights.json';
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'null')}catch(e){return null}};
+const st={data:{highlights:{},readlog:{},_del:{}},sha:null,subs:{},ops:[],timer:null,busy:false,status:'',ok:false};
+const enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const say=(t,ok)=>{st.status=t;st.ok=!!ok;document.dispatchEvent(new CustomEvent('gs-sync',{detail:{t,ok}}))};
+const api=(c,method,body)=>fetch('https://api.github.com/repos/'+(c.repo||REPO_DEF)+'/contents/'+FILE,{method:method||'GET',cache:'no-store',headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+async function pull(c){const r=await api(c);if(r.status===404){st.sha=null;return {highlights:{},readlog:{},_del:{}}}
+ if(!r.ok)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status);const j=await r.json();st.sha=j.sha;let d={};try{d=JSON.parse(dec(j.content))}catch(e){}
+ d.highlights=d.highlights||{};d.readlog=d.readlog||{};d._del=d._del||{};return d}
+const applyOps=(d,ops)=>{ops.forEach(o=>{d[o.col]=d[o.col]||{};d._del[o.col]=d._del[o.col]||{};if(o.del){delete d[o.col][o.id];d._del[o.col][o.id]=Date.now()}else if(!(d._del[o.col]||{})[o.id]){d[o.col][o.id]=o.v}});return d};
+const emit=()=>Object.keys(st.subs).forEach(col=>{const m=st.data[col]||{};const docs=Object.keys(m).map(id=>({id,data:()=>m[id]}));st.subs[col].forEach(f=>{try{f({metadata:{fromCache:false},docs})}catch(e){}})});
+async function sync(){const c=cfg();if(!c||!c.token||st.busy)return;st.busy=true;
+ try{for(let n=0;n<4;n++){const d=await pull(c);const ops=st.ops.splice(0);applyOps(d,ops);
+   if(!ops.length){st.data=d;break}
+   const body={message:'sync',content:enc(JSON.stringify(d)),...(st.sha?{sha:st.sha}:{})};const r=await api(c,'PUT',body);
+   if(r.ok){const j=await r.json();st.sha=j.content&&j.content.sha;st.data=d;break}
+   st.ops.unshift(...ops);if(r.status!==409&&r.status!==422)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status)}
+  emit();say('Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),true)}
+ catch(e){say('Not synced: '+e.message,false)}finally{st.busy=false;if(st.ops.length)queue()}}
+const queue=()=>{clearTimeout(st.timer);st.timer=setTimeout(sync,1500)};
+const db={collection:col=>({doc:id=>({set:v=>{st.ops.push({col,id,v:JSON.parse(JSON.stringify(v))});st.data[col]=st.data[col]||{};st.data[col][id]=v;queue();return Promise.resolve()},
+  delete:()=>{st.ops.push({col,id,del:true});if(st.data[col])delete st.data[col][id];queue();return Promise.resolve()}}),
+ onSnapshot:(f)=>{(st.subs[col]=st.subs[col]||[]).push(f);setTimeout(()=>{const m=st.data[col]||{};try{f({metadata:{fromCache:false},docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))})}catch(e){}},0);return ()=>{}}})};
+let first=null;
+window.claude={use:k=>{if(k!=='db')return Promise.resolve(null);const c=cfg();if(!c||!c.token)return Promise.resolve(null);
+ if(!first)first=sync().then(()=>db);return first}};
+window.gsSync={status:()=>st,now:sync,set:(token,repo)=>{localStorage.setItem(CFG,JSON.stringify({token:token.trim(),repo:(repo||REPO_DEF).trim()}));location.reload()},
+ dead:(col,id)=>!!((st.data._del||{})[col]||{})[id],off:()=>{localStorage.removeItem(CFG);location.reload()},on:()=>!!(cfg()&&cfg().token)};
+setInterval(()=>{if(cfg()&&document.visibilityState==='visible')sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg())sync()});
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title></title>
 <meta name="claude:search" content="History, geography, countries by continent with maps, science and tech explainers, English words, current affairs">
@@ -22755,6 +22789,15 @@ SOLUTION</code></pre>
  <div class="band" style="background:#eef0ff"><h2>Progress &amp; highlights</h2><p>Your reading progress (from the checkboxes), the lines you highlighted for revision, and a report of everything covered so far</p></div>
  <div class="pgall"><div class="pgring"><b id="pgpct">0%</b><span>overall read</span></div><div id="pgbars" class="pgbars"></div></div>
  <div class="hlwrap"><h3>Highlights for revision<span class="enh" lang="en">Select any text while reading and tap “Highlight”</span></h3><div id="hllist"><p class="note">No highlights yet.</p></div></div>
+ <div id="gssync" style="margin:0 0 18px;padding:12px 14px;border:1px solid #d9dae6;border-radius:12px;background:#fff">
+<b style="font:600 14px/1.3 system-ui,sans-serif">☁ Sync across browsers and devices</b>
+<div id="gsoff" style="margin-top:8px"><small style="color:#6b6f86;display:block;margin-bottom:8px">Paste your GitHub sync key once on each browser or phone. Your highlights and ticks are then saved online in your private repository and appear everywhere.</small>
+<input id="gskey" type="password" autocomplete="off" placeholder="Sync key (github_pat_…)" style="width:min(100%,360px);padding:8px 10px;border:1px solid #c9cbe0;border-radius:8px;font:13px system-ui,sans-serif"> <button type="button" id="gssave" style="border:0;background:#5b5bd6;color:#fff;border-radius:99px;padding:8px 14px;font:600 13px/1 system-ui,sans-serif;cursor:pointer">Turn on</button></div>
+<div id="gson" hidden style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small id="gsstat" style="color:#6b6f86">Connecting…</small><button type="button" id="gsnow" style="border:1px solid #c9cbe0;background:#fff;border-radius:99px;padding:6px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer">Sync now</button><button type="button" id="gsoffb" style="border:1px solid #c9cbe0;background:#fff;border-radius:99px;padding:6px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer">Turn off on this browser</button></div></div>
+<script>(()=>{const g=id=>document.getElementById(id);if(!window.gsSync){g('gssync').hidden=true;return}const on=gsSync.on();g('gsoff').hidden=on;g('gson').hidden=!on;if(!on)g('gson').style.display='none';
+g('gssave').onclick=()=>{const k=g('gskey').value.trim();if(k.length<20){g('gskey').focus();return}gsSync.set(k)};
+g('gsnow').onclick=()=>gsSync.now();g('gsoffb').onclick=()=>{if(confirm('Stop syncing on this browser? Your highlights stay saved online.'))gsSync.off()};
+const paint=d=>{g('gsstat').textContent=(d.ok?'✓ ':'⚠ ')+d.t;g('gsstat').style.color=d.ok?'#0e8f6b':'#b3261e'};document.addEventListener('gs-sync',e=>paint(e.detail));const s=gsSync.status();if(s.status)paint({t:s.status,ok:s.ok})})();</script>
  <div class="hlbk" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px"><button type="button" id="bkout" style="border:1px solid #c9cbe0;background:#fff;border-radius:99px;padding:8px 14px;font:600 13px/1 inherit;cursor:pointer">⬇ Save backup</button><button type="button" id="bkin" style="border:1px solid #c9cbe0;background:#fff;border-radius:99px;padding:8px 14px;font:600 13px/1 inherit;cursor:pointer">⬆ Restore backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden><small id="bkmsg" style="color:#6b6f86">Highlights and ticks are kept in this browser. Save a backup to move them to another browser or phone.</small></div>
 <script>(()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const KS=['gs-hl','gs-read','gs-hlcol','gs-pen'],g=id=>document.getElementById(id);
@@ -22934,7 +22977,7 @@ document.addEventListener('click',e=>{const rm=e.target.closest('#hllist [data-r
 Object.values(H).forEach(wrap);list();
 if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(!d)return;hdb=d;
  d.collection('highlights').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;const m={};s.docs.forEach(x=>{const v=x.data();if(v&&v.t)m[x.id]=v});
-  Object.keys(H).forEach(k=>{if(!m[k]){d.collection('highlights').doc(k).set(H[k]).catch(()=>{});m[k]=H[k]}});
+  Object.keys(H).forEach(k=>{if(!m[k]&&!(window.gsSync&&gsSync.dead('highlights',k))){d.collection('highlights').doc(k).set(H[k]).catch(()=>{});m[k]=H[k]}});
   Object.keys(H).forEach(k=>{if(!m[k])unwrap(k)});H=m;saveH();Object.values(H).forEach(wrap);list()},()=>{})}).catch(()=>{})}
 /* ---------- progress ---------- */
 function prog(){let tot=0,done=0,rows='';ORDER.forEach(pid=>{const p=$(pid);if(!p||pid==='ew'&&false)return;const as=[...p.querySelectorAll(':scope>article[id]')].filter(a=>a.querySelector('.rdbox'));if(!as.length)return;
