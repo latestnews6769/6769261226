@@ -22965,5 +22965,14 @@ const last=J('gs-pane','ov');go($(last)?last:'ov');
 document.querySelectorAll('.pane h3>.cz.me, .pane h2:not(.hasck)>.cz.me').forEach(b=>{const h=b.parentElement;if(h.firstChild!==b)h.insertBefore(b,h.firstChild);b.title='Minimize / expand'});
 document.querySelectorAll('.pane h2.hasck>.cz.me').forEach(b=>b.title='Minimize / expand');
 </script>
+<style>#rdpct{position:fixed;right:14px;bottom:24px;z-index:60;background:rgba(255,255,255,.94);border:1px solid #d9dae6;border-radius:12px;padding:6px 11px;font:600 13px/1.25 system-ui,sans-serif;color:#3c3f58;box-shadow:0 2px 10px rgba(20,22,40,.12);text-align:right;pointer-events:none}#rdpct small{display:block;font-weight:500;font-size:11px;color:#6b6f86}#rdbar{position:fixed;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#5b5bd6,#d6458f);z-index:61;transition:width .2s}@media print{#rdpct,#rdbar{display:none}}</style>
+<div id="rdpct" aria-live="off"><span id="rdtop">0%</span><small id="rdall">0% of report</small></div><div id="rdbar"></div>
+<script>(()=>{const A=[...document.querySelectorAll('.pane article[id]')];if(!A.length)return;const T=document.getElementById('rdtop'),L=document.getElementById('rdall'),B=document.getElementById('rdbar');
+const pf=()=>{const h=document.documentElement.scrollHeight-innerHeight;return h>0?Math.min(1,Math.max(0,scrollY/h)):1};
+const W=document.getElementById('rdpct');function upd(){const p=document.querySelector('.pane.on');if(!p)return;W.style.display=p.querySelector(':scope>article[id]')?'':'none';const a=p.querySelector(':scope>article.cur')||(p.querySelectorAll(':scope>article[id]').length===1?p.querySelector(':scope>article[id]'):null);let f,idx;
+ if(a&&a.offsetParent){const r=a.getBoundingClientRect();f=r.height<=innerHeight?1:Math.min(1,Math.max(0,(innerHeight-r.top)/r.height));idx=A.indexOf(a)}
+ else{f=pf();const first=p.querySelector('article[id]');idx=first?A.indexOf(first):A.findIndex(x=>p.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING);if(idx<0)idx=A.length;}
+ const all=Math.min(1,Math.max(0,(idx+(a?f:0))/A.length));T.textContent=Math.round(f*100)+(a?'% of this topic':'% of this page');L.textContent=Math.round(all*100)+'% of report · '+Math.max(0,A.length-idx-(a&&f>=.98?1:0))+' topics left';B.style.width=(all*100)+'%'}
+let q=0;addEventListener('scroll',()=>{if(!q){q=requestAnimationFrame(()=>{q=0;upd()})}},{passive:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,60));document.addEventListener('click',()=>setTimeout(upd,120));document.addEventListener('keydown',()=>setTimeout(upd,120));setTimeout(upd,300);setInterval(upd,1500)})();</script>
 </body>
 </html>
