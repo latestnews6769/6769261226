@@ -32,7 +32,7 @@ window.claude={use:k=>{if(k!=='db')return Promise.resolve(null);const c=cfg();if
  if(!first)first=sync().then(()=>db);return first}};
 window.gsSync={status:()=>st,now:sync,set:(token,repo)=>{localStorage.setItem(CFG,JSON.stringify({token:token.trim(),repo:(repo||REPO_DEF).trim()}));location.reload()},
  dead:(col,id)=>!!((st.data._del||{})[col]||{})[id],off:()=>{localStorage.removeItem(CFG);location.reload()},on:()=>!!(cfg()&&cfg().token)};
-setInterval(()=>{if(cfg()&&document.visibilityState==='visible')sync()},60000);
+setInterval(()=>{if(cfg()&&document.visibilityState==='visible')sync()},15000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg())sync()});
 })();
 </script>
