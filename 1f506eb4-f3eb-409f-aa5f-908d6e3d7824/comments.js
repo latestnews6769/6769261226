@@ -32,30 +32,28 @@ document.head.insertAdjacentHTML('beforeend',`<style id="cmcss">
 .ucm.nonote{box-shadow:none}
 .ucm.last.note::after{content:"💬";font-size:.62em;vertical-align:super;margin-left:1px;font-style:normal;font-weight:400}
 .ucm.flash{outline:3px solid #ffb300;outline-offset:2px}
-#cmbox{position:fixed;z-index:95;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 20px);overflow:auto;background:#fff;color:#1f2033;border:1px solid #dcdcea;border-radius:14px;box-shadow:0 14px 40px rgba(20,22,40,.28);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+#cmbox{position:fixed;z-index:95;width:min(340px,calc(100vw - 16px));background:#fff;color:#1f2033;border:1px solid #e2e3ec;border-radius:10px;box-shadow:0 8px 24px rgba(20,22,40,.18);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 #cmbox[hidden],#cmchip[hidden],#cmpanel[hidden],#cptab[hidden]{display:none!important}
-#cmbox.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-height:78vh;border-radius:16px 16px 0 0}
-#cmbox .cmh{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;border-bottom:1px solid #eee;cursor:move;user-select:none;position:sticky;top:0;background:#fff;z-index:1;border-radius:14px 14px 0 0}
-#cmbox .cmt{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cmbox .cmt q{font-weight:600;color:#5b5bd6}
-#cmbox .ib{width:30px;height:30px;border:0;border-radius:8px;background:#f1f1f7;color:#333;font:700 15px/1 system-ui;cursor:pointer;flex:none}
-#cmbox .ib:hover{background:#e3e3f0}
-#cmbox .cmsec{padding:10px 14px;border-bottom:1px solid #f0f0f5}
-#cmbox .cml{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b6f86;margin-bottom:6px}
-#cmbox .cmrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0}
-#cmbox .lab{width:64px;font-size:12.5px;color:#555}
-#cmbox .sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;outline:1px solid #ccd;padding:0;cursor:pointer;font:700 12px/1 system-ui;color:#999;background:#fff}
-#cmbox .sw.on{outline:2px solid #1f2033}
-#cmbox .tb{min-width:30px;height:30px;border:1px solid #dcdcea;border-radius:7px;background:#fff;cursor:pointer;font:14px/1 system-ui;color:#222;padding:0 7px}
-#cmbox .tb.on{background:#1f2033;color:#fff;border-color:#1f2033}
-#cmbox select{height:30px;border:1px solid #dcdcea;border-radius:7px;background:#fff;font:13px system-ui;padding:0 4px;max-width:140px}
-#cmbox .cmed{min-height:90px;max-height:40vh;overflow:auto;border:1px solid #dcdcea;border-radius:10px;padding:9px 11px;margin-top:6px;outline:none;font:15px/1.55 "Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif;background:#fcfcff}
-#cmbox .cmed:focus{border-color:#7b7bea;box-shadow:0 0 0 3px rgba(91,91,214,.15)}
-#cmbox .cmed:empty::before{content:attr(data-ph);color:#9a9db0}
-#cmbox .cmf{display:flex;align-items:center;gap:8px;padding:10px 14px}
-#cmbox .cmst{flex:1;font-size:12.5px;color:#1a8f4c}
-#cmbox .bt{border:0;border-radius:99px;padding:8px 16px;font:600 13.5px system-ui;cursor:pointer}
-#cmbox .pri{background:#5b5bd6;color:#fff}#cmbox .dang{background:#fbe9e9;color:#a33}
+#cmbox.sheet{left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto}
+#cmbox .cmh{display:flex;align-items:center;gap:2px;padding:6px 6px 0 12px;cursor:move;user-select:none}
+#cmbox .cmt{flex:1;font-size:12.5px;color:#6b6f86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmbox .cmt q{color:#1f2033;font-weight:600}
+#cmbox .ib{width:26px;height:26px;border:0;border-radius:6px;background:none;color:#888;font:600 14px/1 system-ui;cursor:pointer;flex:none}
+#cmbox .ib:hover{background:#f1f1f6;color:#333}
+#cmbox .cmed{margin:6px 10px 0;min-height:64px;max-height:40vh;overflow:auto;border:1px solid #e2e3ec;border-radius:8px;padding:8px 10px;outline:none;font:14.5px/1.5 "Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif}
+#cmbox .cmed:focus{border-color:#9b9bef}
+#cmbox .cmed:empty::before{content:attr(data-ph);color:#a0a3b5}
+#cmbox .cmtb{display:flex;align-items:center;gap:3px;padding:6px 10px 0;flex-wrap:wrap}
+#cmbox .tb{width:28px;height:28px;border:0;border-radius:6px;background:none;cursor:pointer;font:14px/1 system-ui;color:#444}
+#cmbox .tb:hover{background:#f1f1f6}
+#cmbox select{height:28px;border:0;border-radius:6px;background:#f5f5f9;font:12.5px system-ui;padding:0 4px;color:#444;max-width:88px;cursor:pointer}
+#cmbox .sep{width:1px;height:18px;background:#e2e3ec;margin:0 4px}
+#cmbox .sw{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.12);padding:0;cursor:pointer;margin:0 1px}
+#cmbox .sw.nx{background:#fff;color:#999;font:700 9px/1 system-ui}
+#cmbox .cmf{display:flex;align-items:center;gap:8px;padding:8px 10px 10px}
+#cmbox .cmst{flex:1;font-size:12px;color:#9a9db0}
+#cmbox .lk{border:0;background:none;color:#b34;font:13px system-ui;cursor:pointer;padding:4px 2px}
+#cmbox .bt{border:0;border-radius:6px;padding:6px 14px;background:#5b5bd6;color:#fff;font:600 13px system-ui;cursor:pointer}
 #cmchip{position:fixed;z-index:94;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:min(260px,70vw);border:0;border-radius:99px;background:#5b5bd6;color:#fff;font:600 13.5px/1.2 system-ui;padding:10px 16px;box-shadow:0 6px 18px rgba(40,40,120,.35);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.cpon #cmchip{right:calc(var(--cpw) + 16px)}
 #cptab{position:fixed;z-index:84;right:0;top:50%;transform:translateY(-50%);border:1px solid #dcdcea;border-right:0;border-radius:12px 0 0 12px;background:#fff;color:#1f2033;box-shadow:-3px 3px 12px rgba(20,22,40,.15);padding:10px 7px;font:600 13px/1.5 system-ui;cursor:pointer;text-align:center}
@@ -112,19 +110,10 @@ const NS={'':'Size','2':'Small','3':'Normal','5':'Large','6':'Huge'};
 const NOTEC={'#1f2033':'Black','#c62828':'Red','#1e5bd6':'Blue','#1a7f45':'Green','#8e24aa':'Purple'};
 const NOTEH={'#fff176':'Yellow','#a5f0bf':'Green','#b3d4ff':'Blue','#ffc1dc':'Pink','#ffd29e':'Orange'};
 const bx=document.createElement('div');bx.id='cmbox';bx.hidden=true;bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Comment');
-bx.innerHTML=`<div class="cmh"><span class="cmt">💬 <q></q></span><button type="button" class="ib" data-a="min" title="Minimize" aria-label="Minimize">–</button><button type="button" class="ib" data-a="close" title="Close (saved automatically)" aria-label="Close">✕</button></div>
-<div class="cmsec"><div class="cml">Word on the page</div>
- <div class="cmrow"><span class="lab">Highlight</span>${sw('bg',HLC,HLN,'No highlight')}</div>
- <div class="cmrow"><span class="lab">Text colour</span>${sw('fc',FC,FCN,'Default colour')}</div>
- <div class="cmrow"><span class="lab">Font</span><select data-k="ff" aria-label="Font of the word">${opts(FFN)}</select><select data-k="fs" aria-label="Size of the word">${opts(FS)}</select><button type="button" class="tb" data-t="b" title="Bold"><b>B</b></button><button type="button" class="tb" data-t="i" title="Italic"><i>I</i></button><button type="button" class="tb" data-t="u" title="Underline"><u>U</u></button></div>
-</div>
-<div class="cmsec"><div class="cml">Your comment</div>
- <div class="cmrow"><select data-x="fontName" aria-label="Font">${opts(NF)}</select><select data-x="fontSize" aria-label="Size">${opts(NS)}</select><button type="button" class="tb" data-x="bold" title="Bold"><b>B</b></button><button type="button" class="tb" data-x="italic" title="Italic"><i>I</i></button><button type="button" class="tb" data-x="underline" title="Underline"><u>U</u></button><button type="button" class="tb" data-x="strikeThrough" title="Strike through"><s>S</s></button><button type="button" class="tb" data-x="insertUnorderedList" title="Bullet list">•</button><button type="button" class="tb" data-x="removeFormat" title="Clear formatting">⌫</button></div>
- <div class="cmrow"><span class="lab">Colour</span>${Object.keys(NOTEC).map(k=>'<button type="button" class="sw" data-xc="'+k+'" style="background:'+k+'" title="'+NOTEC[k]+'"></button>').join('')}</div>
- <div class="cmrow"><span class="lab">Highlight</span><button type="button" class="sw" data-xh="transparent" title="No highlight">⃠</button>${Object.keys(NOTEH).map(k=>'<button type="button" class="sw" data-xh="'+k+'" style="background:'+k+'" title="'+NOTEH[k]+'"></button>').join('')}</div>
- <div class="cmed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Write your comment… (select text in here to change its font or highlight it)"></div>
-</div>
-<div class="cmf"><button type="button" class="bt dang" data-a="del">Delete</button><span class="cmst"></span><button type="button" class="bt pri" data-a="done">Done</button></div>`;
+bx.innerHTML=`<div class="cmh"><span class="cmt">💬 <q></q></span><button type="button" class="ib" data-a="min" title="Minimize" aria-label="Minimize">–</button><button type="button" class="ib" data-a="close" title="Close" aria-label="Close">✕</button></div>
+<div class="cmed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Add a comment…"></div>
+<div class="cmtb"><button type="button" class="tb" data-x="bold" title="Bold"><b>B</b></button><button type="button" class="tb" data-x="italic" title="Italic"><i>I</i></button><button type="button" class="tb" data-x="underline" title="Underline"><u>U</u></button><select data-x="fontName" aria-label="Font" title="Font">${opts(NF)}</select><span class="sep"></span>${Object.keys(NOTEH).slice(0,4).map(k=>'<button type="button" class="sw" data-xh="'+k+'" style="background:'+k+'" title="Highlight '+NOTEH[k]+'"></button>').join('')}<button type="button" class="sw nx" data-xh="transparent" title="Remove highlight">✕</button></div>
+<div class="cmf"><button type="button" class="lk" data-a="del">Delete</button><span class="cmst"></span><button type="button" class="bt" data-a="done">Done</button></div>`;
 document.body.appendChild(bx);
 const ed=bx.querySelector('.cmed'),stl=bx.querySelector('.cmst');
 const chip=document.createElement('button');chip.type='button';chip.id='cmchip';chip.hidden=true;document.body.appendChild(chip);
@@ -137,7 +126,7 @@ function sanitize(h){const root=new DOMParser().parseFromString('<div>'+(h||'')+
   [...ch.attributes].forEach(a=>{const k=a.name.toLowerCase();if(!['style','color','face','size'].includes(k)||/url\(|expression|javascript:/i.test(a.value))ch.removeAttribute(a.name)});walk(ch)})})(root);
  return root.innerHTML}
 const status=t=>{stl.textContent=t};
-function paintCtl(){const st=cur.st||{};
+function paintCtl(){if(!bx.querySelector('[data-k]'))return;const st=cur.st||{};
  bx.querySelectorAll('[data-bg]').forEach(b=>b.classList.toggle('on',(st.bg||'')===b.dataset.bg));
  bx.querySelectorAll('[data-fc]').forEach(b=>b.classList.toggle('on',(st.fc||'')===b.dataset.fc));
  bx.querySelector('[data-k="ff"]').value=st.ff||'';bx.querySelector('[data-k="fs"]').value=st.fs||'';
@@ -145,14 +134,14 @@ function paintCtl(){const st=cur.st||{};
 function commit(){if(!cur)return;clearTimeout(tmr);const html=sanitize(ed.innerHTML);const has=!!plain(html);
  if(!has&&!styled(cur.st)){if(C[cur.id]){delete C[cur.id];save();if(cdb)cdb.collection('comments').doc(cur.id).delete().catch(()=>{});render()}wrap(cur);status('');return}
  cur.html=has?html:'';cur.up=Date.now();C[cur.id]=JSON.parse(JSON.stringify(cur));save();if(cdb)cdb.collection('comments').doc(cur.id).set(C[cur.id]).catch(()=>{});
- wrap(cur);render();status('Saved ✓')}
+ wrap(cur);render();status('Saved')}
 const later=()=>{status('…');clearTimeout(tmr);tmr=setTimeout(commit,500)};
 function place(rect){if(innerWidth<600){bx.classList.add('sheet');bx.style.left='';bx.style.top='';return}bx.classList.remove('sheet');
  const W=bx.offsetWidth||380,h=Math.min(bx.offsetHeight||460,innerHeight-20);const pw=document.documentElement.classList.contains('cpon')?Math.min(360,innerWidth*.92):0;
  let top=rect?rect.bottom+10:80;if(top+h>innerHeight-10)top=rect?Math.max(10,rect.top-h-10):10;if(top+h>innerHeight-10)top=Math.max(10,innerHeight-h-10);
  const left=Math.max(8,Math.min(rect?rect.left-20:innerWidth/2-W/2,innerWidth-W-8-pw));bx.style.top=top+'px';bx.style.left=left+'px'}
 function open(x,rect){if(cur&&cur.id!==x.id)close();cur=JSON.parse(JSON.stringify(x));cur.st=cur.st||{};
- bx.querySelector('.cmt q').textContent=cur.t;ed.innerHTML=sanitize(cur.html||'');status(C[cur.id]?'':'New comment');paintCtl();chip.hidden=true;bx.hidden=false;wrap(cur);
+ bx.querySelector('.cmt q').textContent=cur.t;ed.innerHTML=sanitize(cur.html||'');status('');paintCtl();chip.hidden=true;bx.hidden=false;wrap(cur);
  place(rect);setTimeout(()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)},30)}
 function close(){if(!cur)return;commit();if(!C[cur.id])unwrap(cur.id);cur=null;bx.hidden=true;chip.hidden=true}
 function minimize(){if(!cur)return;commit();bx.hidden=true;chip.textContent='💬 “'+cur.t+'” ▴';chip.title='Open your comment again';chip.hidden=false}
