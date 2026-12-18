@@ -22918,6 +22918,15 @@ g('bkfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
  <div class="rep"><h3>Report till now</h3><div class="nxc"><h4>Tech</h4><ul><li>Edition 1 (7 Dec 2026): 14 items — What happens when you type a URL, Vertical vs Horizontal Scaling, Python decorators & closures, Mangalashtak, NCERT History class 6 ch 1–3, Geography class 6 ch 1–3, Padma Puran books 1–9.</li><li>Edition 2 (14 Dec 2026): System Design beginner, intermediate and advanced topics, real-world systems (URL shortener and others), Python, C# chapters 1–3, design pattern Singleton, English words, GK, spiritual stotras, Bhaktamar 1–20.</li><li>System Design queue: 19 of 50 PDFs covered so far; about 388 PDFs still to come across all sources.</li></ul></div><div class="nxc"><h4>Gyan Kosh · full library (static)</h4><ul><li>434 files: Tech guides (System Design, Python, C# levels 1–6, design patterns, Kafka, Docker, ML, DSA), Microsoft (33 guides from MS_Material), Spiritual (stotras, Bhaktamar 48 shlokas with meanings, Ratnakarand, puja, Padma Puran books 1–9).</li><li>Tools: search, collapse headings, progress and highlights, code colouring, dropdown menus.</li></ul></div><div class="nxc"><h4>This week (sample edition)</h4><ul><li>Tech 6 · History 13 chapters (NCERT class 6 complete + class 7 ch 1) · Geography 13 (class 6 complete + class 7 ch 1–5) · 7 Asian countries with maps · 7 science explainers · 70 English words · 10 current-affairs stories with quiz · Today in History · 3 stotras · Bhaktamar 1–10.</li><li>Hindi first everywhere, with English under every paragraph in History, Geography, Science, Current affairs and Today in History.</li></ul></div><div class="nxc"><h4>Totals so far</h4><ul><li>English: 70 words (35 + 35) · GK: 70 facts · History: 13 of the class 6–12 series · Geography: 13 · Countries: 7 of about 48 in Asia · Bhaktamar: 10 of 48 memorised-set (meanings for all 48 in Gyan Kosh).</li></ul></div></div>
 </section>
 </main>
+<nav id="bnav" aria-label="Previous and next topic"><button type="button" id="bprev"><span>← Back</span></button><button type="button" id="bnext"><span>Next →</span></button></nav>
+<style>#bnav{margin:-80px 0 0;padding:0 clamp(12px,3vw,44px) 96px;display:flex;justify-content:space-between;gap:12px}
+#bnav button{border:1px solid var(--rule,#e4e6f0);background:#fff;border-radius:99px;padding:12px 22px;font:600 15px/1.2 "Segoe UI",system-ui,sans-serif;cursor:pointer;color:var(--ink,#1f2033);box-shadow:0 2px 8px rgba(20,22,40,.06)}
+#bnav #bnext{background:var(--acc,#5b5bd6);border-color:var(--acc,#5b5bd6);color:#fff;margin-left:auto}
+#bnav button:disabled{visibility:hidden}@media print{#bnav{display:none}}</style>
+<script>(()=>{const P=document.getElementById('tprev'),N=document.getElementById('tnext'),bp=document.getElementById('bprev'),bn=document.getElementById('bnext');if(!P||!N)return;
+const sync=()=>{bp.disabled=P.disabled;bn.disabled=N.disabled};bp.onclick=()=>{P.click();setTimeout(sync,80)};bn.onclick=()=>{N.click();setTimeout(sync,80)};
+new MutationObserver(sync).observe(P,{attributes:true});new MutationObserver(sync).observe(N,{attributes:true});sync()})();</script>
+
 <script>
 /* tabs: see the top-bar script at the end */
 document.querySelectorAll('.entg').forEach(b=>b.onclick=()=>{const a=b.closest('article');a.classList.toggle('showen');b.textContent=a.classList.contains('showen')?'हिंदी ही पढ़ें':'English में पढ़ें'});
@@ -23167,5 +23176,6 @@ const done=a=>{const c=a&&a.querySelector('.rdbox');return !!(c&&c.checked)};
 setInterval(()=>{if(curA&&!done(curA)&&document.visibilityState==='visible'&&document.hasFocus()&&Date.now()-last<120000){const id=curA.id;TT[id]={s:sec(id)+1,r:(TT[id]&&TT[id].r)||0};TAK.textContent=fmt(TT[id].s);dirty.add(id);if(TT[id].s%10===0)SV('gs-rdtime',TT);if(TT[id].s%30===0)push()}},1000);
 addEventListener('pagehide',push);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});addEventListener('hashchange',push);
 let q=0;addEventListener('scroll',()=>{if(!q){q=requestAnimationFrame(()=>{q=0;upd()})}},{passive:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,60));document.addEventListener('click',()=>setTimeout(upd,120));document.addEventListener('keydown',()=>setTimeout(upd,120));setTimeout(upd,300);setInterval(upd,1500)})();</script>
+<script src="comments.js?v=1"></script>
 </body>
 </html>
