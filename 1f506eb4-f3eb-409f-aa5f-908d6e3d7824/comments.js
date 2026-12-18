@@ -64,6 +64,7 @@ html.cpon #cmchip{right:calc(var(--cpw) + 16px)}
 #cmpanel .cph b{flex:1;font-size:16px}
 #cmpanel .ib{width:32px;height:32px;border:0;border-radius:8px;background:#f1f1f7;font:700 16px/1 system-ui;cursor:pointer;color:#333}
 #cmpanel .ib:hover{background:#e3e3f0}
+#cmpanel .cpd{padding:0 16px 10px;margin-top:-4px;font-size:12.5px;color:#6b6f86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cmpanel .cptabs{display:flex;gap:6px;padding:0 12px}
 #cmpanel .cptabs button{flex:1;border:1px solid #dcdcea;background:#fff;border-radius:99px;padding:7px 8px;font:600 13px system-ui;cursor:pointer;color:#444}
 #cmpanel .cptabs button.on{background:#1f2033;color:#fff;border-color:#1f2033}
@@ -196,9 +197,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!bx.hidden)clo
 
 /* ---------- right-hand panel ---------- */
 const pn=document.createElement('aside');pn.id='cmpanel';pn.setAttribute('aria-label','Comments and highlights');
-pn.innerHTML=`<div class="cph"><b>📝 My notes</b><button type="button" class="ib" data-a="pmin" title="Minimize panel" aria-label="Minimize panel">»</button></div>
+pn.innerHTML=`<div class="cph"><b>📝 Notes for this doc</b><button type="button" class="ib" data-a="pmin" title="Minimize panel" aria-label="Minimize panel">»</button></div>
 <div class="cptabs" role="tablist"><button type="button" data-tab="c" class="on">💬 Comments <span></span></button><button type="button" data-tab="h">🖍 Highlights <span></span></button></div>
-<input class="cps" type="search" placeholder="Search your notes…" aria-label="Search comments and highlights">
+<div class="cpd"></div><input class="cps" type="search" placeholder="Search your notes…" aria-label="Search comments and highlights">
 <div class="cpl"></div>
 <div class="cpf"><small>Triple-click any word to comment.</small><button type="button" data-a="exp" title="Download your comments">Export</button><button type="button" data-a="imp" title="Load comments from a file">Import</button><input type="file" accept=".json,application/json" hidden></div>`;
 const tab=document.createElement('button');tab.type='button';tab.id='cptab';tab.title='Open comments & highlights';tab.setAttribute('aria-label','Open comments and highlights panel');
@@ -210,16 +211,20 @@ const when=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric
 const meta=x=>esc([x.sec,x.title].filter(Boolean).join(' · '));
 const hit=(...a)=>!Q||a.join(' ').toLowerCase().includes(Q);
 function setPanel(open){pn.hidden=!open;tab.hidden=open;document.documentElement.classList.toggle('cpon',open);S(KP,open?'open':'min');if(open)render()}
-function render(){const cs=Object.values(C).sort((a,b)=>(b.up||0)-(a.up||0)),hs=HL().sort((a,b)=>a.at<b.at?1:-1),sts=cs.filter(x=>styled(x.st)&&HLC[x.st.bg]);
+/* only the document being read */
+function curDoc(){const p=document.querySelector('.pane.on');if(!p)return null;const a=p.querySelector(':scope>article.cur[id]');
+ return a?{id:a.id,pane:p.id,name:clean(a.querySelector('h2'))||a.id}:{id:null,pane:p.id,name:clean(p.querySelector('.band h2'))||NAME[p.id]||p.id}}
+const inDoc=(x,d)=>!!d&&(d.id?x.c===d.id:(x.pane===d.pane||String(x.c).replace(/-aai$/,'')===d.pane));
+function render(){const D=curDoc();const cs=Object.values(C).filter(x=>inDoc(x,D)).sort((a,b)=>(b.up||0)-(a.up||0)),hs=HL().filter(x=>inDoc(x,D)).sort((a,b)=>a.at<b.at?1:-1),sts=cs.filter(x=>styled(x.st)&&HLC[x.st.bg]);
  const nc=cs.filter(x=>plain(x.html)).length,nh=hs.length+sts.length;
  tab.innerHTML='💬 '+nc+'<br>🖍 '+nh;pn.querySelector('[data-tab="c"] span').textContent='('+nc+')';pn.querySelector('[data-tab="h"] span').textContent='('+nh+')';
- pn.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));if(pn.hidden)return;let out='';
+ pn.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));pn.querySelector('.cpd').textContent=D?D.name:'';if(pn.hidden)return;let out='';
  if(TAB==='c'){const v=cs.filter(x=>hit(x.t,plain(x.html),x.title,x.sec));
-  if(!cs.length)out='<p class="note">No comments yet. Triple-click any word in the page to add one.</p>';else if(!v.length)out='<p class="note">Nothing matches your search.</p>';
+  if(!cs.length)out='<p class="note">No comments in this doc yet. Triple-click any word to add one.</p>';else if(!v.length)out='<p class="note">Nothing matches your search.</p>';
   v.forEach(x=>{out+='<div class="cpi" data-cid="'+esc(x.id)+'"><div class="cpw">“<span style="'+esc(styleOf(x.st))+'">'+esc(x.t)+'</span>”</div>'+(plain(x.html)?'<div class="cpn">'+sanitize(x.html)+'</div>':'<div class="cpn"><em style="color:#999">Styled word, no comment text</em></div>')+
    '<div class="cpm">'+meta(x)+' · '+esc(when(x.up))+'</div><div class="cpb"><button type="button" data-go>Go to</button><button type="button" data-ed>Edit</button><button type="button" class="rm" data-rm>Delete</button></div></div>'})}
  else{const v=hs.filter(x=>hit(x.t,x.title,x.sec)),w=sts.filter(x=>hit(x.t,plain(x.html),x.title,x.sec));
-  if(!hs.length&&!sts.length)out='<p class="note">No highlights yet. Select any line and tap a colour, or triple-click a word and pick a highlight.</p>';else if(!v.length&&!w.length)out='<p class="note">Nothing matches your search.</p>';
+  if(!hs.length&&!sts.length)out='<p class="note">No highlights in this doc yet. Select any line and tap a colour to highlight it.</p>';else if(!v.length&&!w.length)out='<p class="note">Nothing matches your search.</p>';
   if(v.length){out+='<div class="cpg">Highlighted text</div>';v.forEach(x=>{out+='<div class="cpi" data-hid="'+esc(x.id)+'"><span class="hq" style="background:'+(HLCOL[x.col]||HLCOL.y)+'">'+esc(x.t)+'</span><div class="cpm">'+meta(x)+(x.at?' · '+esc(when(x.at)):'')+'</div><div class="cpb"><button type="button" data-go>Go to</button><button type="button" class="rm" data-rm>Remove</button></div></div>'})}
   if(w.length){out+='<div class="cpg">Words highlighted in comments</div>';w.forEach(x=>{out+='<div class="cpi" data-cid="'+esc(x.id)+'"><span class="hq" style="'+esc(styleOf(x.st))+'">'+esc(x.t)+'</span>'+(plain(x.html)?'<div class="cpn">'+esc(plain(x.html).slice(0,140))+'</div>':'')+'<div class="cpm">'+meta(x)+'</div><div class="cpb"><button type="button" data-go>Go to</button><button type="button" data-ed>Edit</button></div></div>'})}}
  L.innerHTML=out}
@@ -243,7 +248,9 @@ srch.addEventListener('input',()=>{Q=srch.value.trim().toLowerCase();render()});
 pn.addEventListener('keydown',e=>e.stopPropagation());
 tab.onclick=()=>setPanel(true);
 /* refresh when the page's own highlights change */
-let lastH=localStorage.getItem('gs-hl');setInterval(()=>{const s=localStorage.getItem('gs-hl');if(s!==lastH){lastH=s;render()}},1200);
+let lastH=localStorage.getItem('gs-hl'),lastD='';const docKey=()=>{const d=curDoc();return d?d.pane+'/'+(d.id||''):''};
+setInterval(()=>{const s=localStorage.getItem('gs-hl'),k=docKey();if(s!==lastH||k!==lastD){lastH=s;lastD=k;render()}},700);
+document.addEventListener('click',()=>setTimeout(()=>{const k=docKey();if(k!==lastD){lastD=k;render()}},120));
 
 /* ---------- start ---------- */
 Object.values(C).forEach(wrap);setPanel(J(KP,'min')==='open');render();
