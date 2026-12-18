@@ -520,6 +520,11 @@ figure.pf.dg{margin:18px 0}figure.pf.dg img{width:100%;height:auto;border-radius
 h2.hasck{flex-wrap:wrap;align-items:center}h2.hasck>.cz{order:2}h2.hasck>.enh{order:3;flex-basis:100%;padding-left:32px;margin-top:2px}
 h2 .enh,h3 .enh{font-size:13px}
 article.ca h2.hasck,article.ewa h2.hasck{display:block}article.ca h2 .enh,article.ewa h2 .enh{padding-left:0}
+
+.wdbox{width:20px;height:20px;accent-color:#1a8f4c;vertical-align:-3px;margin:0 10px 0 0;cursor:pointer}
+h3.wdone{color:#1a8f4c}h3.wdone+.ewcard{opacity:.7}
+.rdend{display:flex;align-items:center;gap:10px;margin:20px 0 6px;padding:12px 16px;border:1px dashed #c9cbe6;border-radius:12px;background:#fafbff;font-weight:600;cursor:pointer;user-select:none}
+.rdend .rdbox{margin:0}.rdend small{margin-left:auto;font-weight:500;color:#7b7f9e}
 </style>
 </head>
 <body>
@@ -22992,6 +22997,33 @@ document.querySelectorAll('.entg').forEach(b=>b.onclick=()=>{const a=b.closest('
  if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(!d)return;db=d;
   d.collection('readlog').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;const m={};s.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=v});
    Object.keys(R).forEach(k=>{if(!m[k]&&R[k].read){d.collection('readlog').doc(k).set(R[k]).catch(()=>{});m[k]=R[k]}});R=m;save();paint()},()=>{})}).catch(()=>{})}
+})();
+</script>
+<script>
+/* bottom "mark as read" box on every topic + a checkbox on every English word */
+(()=>{const arts=[...document.querySelectorAll('.pane article[id]')].filter(a=>a.querySelector('h2 .rdbox'));
+ const top=a=>a.querySelector('h2 .rdbox');
+ arts.forEach(a=>{const l=document.createElement('label');l.className='rdend';
+  l.innerHTML='<input type="checkbox" class="rdbox" aria-label="Mark this topic as read"> Mark as read<small></small>';
+  const c=l.querySelector('input');c.checked=top(a).checked;
+  c.onchange=()=>{const t=top(a);t.checked=c.checked;t.dispatchEvent(new Event('change'))};
+  const nav=a.querySelector(':scope>.chnav');nav?a.insertBefore(l,nav):a.appendChild(l)});
+ /* keep the bottom box in place if the topic's Back/Next bar is added later */
+ new MutationObserver(()=>arts.forEach(a=>{const l=a.querySelector(':scope>.rdend'),n=a.querySelector(':scope>.chnav');if(l&&n&&l.nextElementSibling!==n)a.insertBefore(l,n)})).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+ /* English words */
+ const K='gs-words';let W={},busy=0;try{W=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(W))}catch(e){}};
+ const word=h=>{const c=h.cloneNode(true);c.querySelectorAll('.wnum,.ewtag,small,button,input').forEach(x=>x.remove());return c.textContent.trim()};
+ document.querySelectorAll('#ew article[id]').forEach(a=>{
+  const hs=[...a.querySelectorAll('h3')].filter(h=>h.querySelector('.wnum'));if(!hs.length)return;
+  const cnt=()=>{const n=hs.filter(h=>h.querySelector('.wdbox').checked).length;a.querySelectorAll('.rdend small').forEach(s=>s.textContent=n+' / '+hs.length+' words')};
+  hs.forEach(h=>{const k=a.id+':'+word(h);const c=document.createElement('input');c.type='checkbox';c.className='wdbox';c.title='I know this word';c.setAttribute('aria-label','Mark the word '+word(h)+' as learnt');
+   c.checked=!!W[k];h.classList.toggle('wdone',c.checked);h.prepend(c);
+   c.onchange=()=>{W[k]=c.checked;if(!c.checked)delete W[k];save();h.classList.toggle('wdone',c.checked);cnt();
+    const all=hs.every(x=>x.querySelector('.wdbox').checked),t=top(a);if(t&&t.checked!==all){busy=1;t.checked=all;t.dispatchEvent(new Event('change'));busy=0}}});
+  /* ticking the whole group ticks every word in it */
+  a.querySelectorAll('.rdbox').forEach(r=>r.addEventListener('change',()=>{if(busy)return;const on=r.checked;hs.forEach(h=>{const c=h.querySelector('.wdbox'),k=a.id+':'+word(h);if(c.checked!==on){c.checked=on;h.classList.toggle('wdone',on);if(on)W[k]=true;else delete W[k]}});save();cnt()}));
+  cnt()});
 })();
 </script>
 <script src="maps.js?v=5"></script>
