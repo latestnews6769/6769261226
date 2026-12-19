@@ -23176,13 +23176,11 @@ const done=a=>{const c=a&&a.querySelector('.rdbox');return !!(c&&c.checked)};
 setInterval(()=>{if(curA&&!done(curA)&&document.visibilityState==='visible'&&document.hasFocus()&&Date.now()-last<120000){const id=curA.id;TT[id]={s:sec(id)+1,r:(TT[id]&&TT[id].r)||0};TAK.textContent=fmt(TT[id].s);dirty.add(id);if(TT[id].s%10===0)SV('gs-rdtime',TT);if(TT[id].s%30===0)push()}},1000);
 addEventListener('pagehide',push);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});addEventListener('hashchange',push);
 let q=0;addEventListener('scroll',()=>{if(!q){q=requestAnimationFrame(()=>{q=0;upd()})}},{passive:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,60));document.addEventListener('click',()=>setTimeout(upd,120));document.addEventListener('keydown',()=>setTimeout(upd,120));setTimeout(upd,300);setInterval(upd,1500)})();</script>
-<div id="pgud" role="group" aria-label="Page up and page down"><button type="button" id="pgup" title="Page up" aria-label="Page up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>Page up</span></button><button type="button" id="pgdn" title="Page down" aria-label="Page down"><span>Page down</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
-<style>#pgud{position:fixed;z-index:83;right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;border:1px solid #d9dae6;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(20,22,40,.15);overflow:hidden}
-#pgud button{display:flex;flex-direction:column;align-items:center;gap:1px;width:56px;padding:8px 0;border:0;background:#fff;color:#3c3f58;font:600 10.5px/1.1 "Segoe UI",system-ui,sans-serif;cursor:pointer}
-#pgud button+button{border-top:1px solid #ececf3}#pgud button:hover{background:#f4f4fa}#pgud button:disabled{opacity:.35;cursor:default;background:#fff}
-#pgud svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-html.cpon #pgud{right:calc(min(360px,92vw) + 14px)}#cmchip{right:84px!important}html.cpon #cmchip{right:calc(min(360px,92vw) + 84px)!important}
-@media(max-width:600px){#pgud{right:8px}#pgud button{width:40px;padding:9px 0}#pgud span{display:none}}@media print{#pgud{display:none}}</style>
+<button type="button" id="pgup" class="pgb" title="Page up" aria-label="Page up"><svg viewBox="0 0 24 24"><path d="M7 12l5-5 5 5M7 18l5-5 5 5"/></svg></button><button type="button" id="pgdn" class="pgb" title="Page down" aria-label="Page down"><svg viewBox="0 0 24 24"><path d="M7 6l5 5 5-5M7 12l5 5 5-5"/></svg></button>
+<style>.pgb{position:fixed;z-index:60;bottom:22px;width:40px;height:40px;border-radius:50%;border:1px solid #d9dae6;background:#fff;color:#3c3f58;box-shadow:0 2px 10px rgba(20,22,40,.15);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:opacity .2s}
+.pgb:hover{background:#f4f4fa}.pgb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pgb:disabled{opacity:0;pointer-events:none}#pgup{left:calc(50% - 110px)}#pgdn{left:calc(50% + 70px)}
+@media print{.pgb{display:none}}</style>
 <script>(()=>{const u=document.getElementById('pgup'),d=document.getElementById('pgdn');
 const bar=()=>{const t=document.getElementById('tabs');if(!t||document.documentElement.classList.contains('tbhid'))return 0;const r=t.getBoundingClientRect();return r.bottom>0?r.bottom:0};
 const step=()=>Math.max(120,innerHeight-bar()-48);
