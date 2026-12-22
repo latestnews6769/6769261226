@@ -19,6 +19,39 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>(()=>{if(window.claude&&window.claude.use)return;
+/* Sync through a private GitHub file, the same way as the tech report (shares its setup on this site). */
+const CFG='gs-sync',REPO_DEF='latestnews6769/6769261226-d',FILE='navkar.json';
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'null')}catch(e){return null}};
+try{const m=location.hash.match(/^#sync=([A-Za-z0-9_\-]+)$/);if(m){const t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));if(/^[\w]{20,}$/.test(t))localStorage.setItem(CFG,JSON.stringify({token:t,repo:REPO_DEF}));history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+const st={data:{},sha:null,subs:{},ops:[],timer:null,busy:false,status:'',ok:false};
+const enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const say=(t,ok)=>{st.status=t;st.ok=!!ok;document.dispatchEvent(new CustomEvent('gs-sync',{detail:{t,ok}}))};
+const api=(c,method,body)=>fetch('https://api.github.com/repos/'+(c.repo||REPO_DEF)+'/contents/'+FILE,{method:method||'GET',cache:'no-store',headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+async function pull(c){const r=await api(c);if(r.status===404){st.sha=null;return {}}
+ if(!r.ok)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status);const j=await r.json();st.sha=j.sha;let d={};try{d=JSON.parse(dec(j.content))}catch(e){}return d&&typeof d==='object'?d:{}}
+const applyOps=(d,ops)=>{ops.forEach(o=>{d[o.col]=d[o.col]||{};if(o.del)delete d[o.col][o.id];else d[o.col][o.id]=o.v});return d};
+const emit=(only)=>Object.keys(st.subs).forEach(col=>{const m=st.data[col]||{};const docs=Object.keys(m).map(id=>({id,data:()=>m[id]}));st.subs[col].forEach(f=>{try{f({metadata:{fromCache:false,hasPendingWrites:false},docs})}catch(e){}})});
+async function sync(){const c=cfg();if(!c||!c.token||st.busy)return;st.busy=true;
+ try{for(let n=0;n<4;n++){const d=await pull(c);const ops=st.ops.splice(0);applyOps(d,ops);
+   if(!ops.length){st.data=d;break}
+   const body={message:'notes',content:enc(JSON.stringify(d)),...(st.sha?{sha:st.sha}:{})};const r=await api(c,'PUT',body);
+   if(r.ok){const j=await r.json();st.sha=j.content&&j.content.sha;st.data=d;break}
+   st.ops.unshift(...ops);if(r.status!==409&&r.status!==422)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status)}
+  if(!st.ops.length)emit();say('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),true)}
+ catch(e){say('Not synced: '+e.message,false)}finally{st.busy=false;if(st.ops.length)queue()}}
+const queue=()=>{clearTimeout(st.timer);st.timer=setTimeout(sync,1500)};
+const db={collection:col=>({doc:id=>({set:v=>{st.ops.push({col,id,v:JSON.parse(JSON.stringify(v))});st.data[col]=st.data[col]||{};st.data[col][id]=v;queue();return Promise.resolve()},
+  delete:()=>{st.ops.push({col,id,del:true});if(st.data[col])delete st.data[col][id];queue();return Promise.resolve()}}),
+ onSnapshot:(f)=>{(st.subs[col]=st.subs[col]||[]).push(f);setTimeout(()=>{const m=st.data[col]||{};try{f({metadata:{fromCache:false,hasPendingWrites:false},docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))})}catch(e){}},0);return ()=>{}}})};
+const user={id:async()=>'me'};
+let first=null;
+window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null);if(k==='user')return Promise.resolve(user);if(k!=='db')return Promise.resolve(null);
+ if(!first)first=sync().then(()=>db);return first}};
+window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
+setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
+})();</script>
 </head>
 <body>
 
@@ -260,7 +293,9 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
     <details class="card">
       <summary>Settings and corrections</summary>
       <h4>Sync across devices</h4>
-      <div class="row" id="acct"><span id="acctTxt" style="font-size:14px;color:var(--mute)">Not signed in. Your count is saved in this browser only.</span><button class="btn" id="signin" type="button">Sign in with Google</button><button class="btn" id="signout" type="button" style="display:none;background:transparent;color:var(--acc);border:1px solid var(--acc)">Sign out</button></div>
+      <p id="syTxt" style="font-size:14px;color:var(--mute);margin:0 0 8px"></p>
+      <div class="row"><button class="btn" id="syNow" type="button">Sync now</button><button class="btn" id="syLink" type="button" style="background:transparent;color:var(--acc);border:1px solid var(--acc)">Copy setup link</button></div>
+      <input id="syOut" readonly hidden style="width:100%;margin-top:8px;min-height:40px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px;font-size:13px" aria-label="Setup link">
       <h4>Daily goal</h4>
       <div class="row"><select id="goalsel" aria-label="Daily goal"><option value="27">27</option><option value="54">54</option><option value="108">108 (1 chapter)</option><option value="216">216 (2 chapters)</option><option value="324">324 (3 chapters)</option><option value="540">540 (5 chapters)</option><option value="1080">1,080 (10 chapters)</option><option value="1620">1,620 (15 chapters)</option><option value="2160">2,160 (20 chapters)</option><option value="3240">3,240 (30 chapters)</option></select></div>
       <h4>Correct a day</h4>
@@ -278,19 +313,6 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
   </div>
 </section>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-// ===== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web app) =====
-var FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
-};
-// ==========================================================================================================
-</script>
 <script>
 {
 const GOAL=1000000,VOL=100000,NV=10,MALA=108;
@@ -317,7 +339,7 @@ try{Object.assign(viewPref,JSON.parse(localStorage.getItem(LV)||'{}'))}catch(e){
 const saveView=()=>{try{localStorage.setItem(LV,JSON.stringify(viewPref))}catch(e){}};
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in o.days||{})if(isKey(k))days[k]=Math.max(0,Number(o.days[k])||0);if(o.settings&&o.settings.daily)settings.daily=Number(o.settings.daily)||MALA}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,settings}))}catch(e){}}
-function setStatus(s){$('status').textContent={saving:'Saving…',saved:'Synced to your Google account.',local:'Saved in this browser only. Sign in with Google (in Settings) to sync.',nocfg:'Saved in this browser only. Sync is not set up yet.',err:'Could not save just now; it will retry on your next page.',slow:'Your saved reading can’t be reached yet. Pages are kept here.'}[s]||s}
+function setStatus(s){$('status').textContent={saving:'Saving…',saved:'Synced to your private GitHub notes.',local:'Saved in this browser only. Open your sync setup link once on this browser to sync.',err:'Could not save just now; it will retry on your next page.',slow:'Your saved reading can’t be reached yet. Pages are kept here.'}[s]||s}
 function touch(k){saveLocal();if(col){dirty.add(k);recent[k]={v:days[k],at:Date.now()};setStatus('saving');clearTimeout(flushT);flushT=setTimeout(flush,900)}}
 function flush(){for(const k of[...dirty])chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k))}
 async function write(k){const ref=col.doc(k);const body=k==='settings'?{daily:settings.daily}:{date:k,count:days[k]||0};
@@ -492,34 +514,32 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cover').classList.contain
    const g=(v-1)*PV+p;const dir=g>=pShown?1:-1;vp=g;close();drawPage(dir)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gdlg').hidden)close()});
 }
+
+// sync panel
+{const on=window.gsSync&&gsSync.on();
+ const paint=d=>{$('syTxt').textContent=on?((d&&d.t)||'Connected.')+' Your count syncs on every browser where your setup link has been opened once (the same link as your tech notes).':'Not connected on this browser. Open your sync setup link (the one you use for your tech notes) once here, and your count will sync.'};
+ paint(on&&gsSync.status().status?{t:gsSync.status().status}:null);document.addEventListener('gs-sync',e=>paint(e.detail));
+ $('syNow').disabled=!on;$('syLink').disabled=!on;
+ $('syNow').addEventListener('click',()=>{if(on)gsSync.now()});
+ $('syLink').addEventListener('click',()=>{const t=gsSync.token();if(!t)return;const l=location.origin+location.pathname+'#sync='+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const o=$('syOut');o.value=l;o.hidden=false;o.select();try{navigator.clipboard.writeText(l)}catch(e){}$('syTxt').textContent='Setup link copied. Keep it private: anyone with it can change your notes.'});
+}
 applyView();loadLocal();drawPage(0);
-let unsub=null,auth=null,fdb=null;
-function subscribe(uid){
-  if(unsub)unsub();
-  col=fdb.collection('users').doc(uid).collection('days');loadT=setTimeout(()=>setStatus('slow'),10000);let first=true;
-  unsub=col.onSnapshot({includeMetadataChanges:true},s=>{
+(async()=>{try{
+  if(!window.claude||!claude.use){setStatus('local');return}
+  const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u?await u.id():null;
+  if(!db||!uid){setStatus('local');return}
+  col=db.collection('data/users/'+uid);loadT=setTimeout(()=>setStatus('slow'),10000);let first=true;
+  col.onSnapshot(s=>{
     const fresh={};let sset=null;
     for(const d of s.docs){const o=d.data()||{};if(d.id==='settings')sset=Number(o.daily)||null;else if(isKey(d.id))fresh[d.id]=Math.max(0,Number(o.count)||0)}
-    if(!s.metadata.fromCache){clearTimeout(loadT);if(first){first=false;for(const k in days)if(!(k in fresh)&&days[k]>0){fresh[k]=days[k];dirty.add(k)}if(dirty.size)flush();else if(!s.metadata.hasPendingWrites)setStatus('saved')}}
+    if(!s.metadata.fromCache){clearTimeout(loadT);if(first){first=false;for(const k in days)if(!(k in fresh)&&days[k]>0){fresh[k]=days[k];dirty.add(k)}if(dirty.size)flush();else setStatus('saved')}}
     for(const k of dirty)if(k in days)fresh[k]=days[k];
     for(const k in recent){const r=recent[k];if(Date.now()-r.at<20000&&k in days&&fresh[k]!==r.v)fresh[k]=days[k];else if(Date.now()-r.at>=20000)delete recent[k]}
     if(s.metadata.fromCache)for(const k in days)if(!(k in fresh))fresh[k]=days[k];
     days=fresh;if(sset&&!dirty.has('settings'))settings.daily=sset;saveLocal();
     if(total()!==shown)drawPage(0);if($('sheet').classList.contains('on'))stats();
-  },e=>{clearTimeout(loadT);col=null;setStatus('Sync error: '+(e&&e.code||'unknown')+'. Saved in this browser.')});
-}
-function showAcct(u){$('acctTxt').textContent=u?'Signed in as '+(u.email||'your Google account')+'. Your count syncs on every device where you sign in.':'Not signed in. Your count is saved in this browser only.';$('signin').style.display=u?'none':'';$('signout').style.display=u?'':'none'}
-try{
-  if(!window.firebase||!FIREBASE_CONFIG.apiKey){setStatus('nocfg');$('signin').disabled=true;$('acctTxt').textContent='Sync is not set up yet: paste your Firebase config at the top of the file.'}
-  else{
-    firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fdb=firebase.firestore();
-    try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-    auth.getRedirectResult().catch(()=>{});
-    auth.onAuthStateChanged(u=>{showAcct(u);if(u)subscribe(u.uid);else{if(unsub)unsub();unsub=null;col=null;setStatus('local')}});
-    $('signin').addEventListener('click',async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else setStatus('Sign-in failed: '+(e&&e.code||'unknown'))}});
-    $('signout').addEventListener('click',()=>auth.signOut());
-  }
-}catch(e){setStatus('local')}
+  },()=>{clearTimeout(loadT);col=null;setStatus('local')});
+}catch(e){setStatus('local')}})();
 }
 </script>
 </body>
