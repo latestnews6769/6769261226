@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798025202';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798025899';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -215,6 +215,14 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .per small{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);margin-top:7px}
 .up{color:#3f8a4f}.dn{color:#b4552f}
 :root[data-paper=night] .up{color:#7fbf8a}:root[data-paper=night] .dn{color:#e0906a}
+.fc{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 24px;align-items:center}
+@media(max-width:640px){.fc{grid-template-columns:minmax(0,1fr)}}
+.fch span{display:block;font-size:13px;color:var(--mute)}
+.fch b{display:block;font:400 clamp(26px,5.5vw,34px)/1.15 "Tiro Devanagari Hindi",serif;color:var(--acc);margin:4px 0}
+.fch small{font-size:13px;color:var(--mute)}
+.fcr div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.fcr div:last-child{border-bottom:0}
+.fcr span{color:var(--mute)}.fcr b{font-weight:600;text-align:right}
 .habit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;padding:0}
 @media(max-width:640px){.habit{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .habit div{padding:14px 16px;border-right:1px solid var(--rule)}
@@ -311,6 +319,11 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
       <div class="card per"><span>Today</span><b id="pD">0</b><div class="bar"><i id="pDb"></i></div><small><span id="pDg"></span><span id="pDc"></span></small></div>
       <div class="card per"><span id="pWl">This week</span><b id="pW">0</b><div class="bar"><i id="pWb"></i></div><small><span id="pWg"></span><span id="pWc"></span></small></div>
       <div class="card per"><span id="pMl">This month</span><b id="pM">0</b><div class="bar"><i id="pMb"></i></div><small><span id="pMg"></span><span id="pMc"></span></small></div>
+    </div>
+
+    <div class="card fc">
+      <div class="fch"><span>Expected completion of 10 lakh</span><b id="fcDate">—</b><small id="fcSub">Start counting to see your completion date.</small></div>
+      <div class="fcr" id="fcRows"></div>
     </div>
 
     <div class="card habit">
@@ -476,7 +489,8 @@ function stats(){
   const y=t0.getFullYear(),mo=t0.getMonth(),dim=new Date(y,mo+1,0).getDate(),mTot=mSum(y,mo);
   let pmSame=0;{const pm=new Date(y,mo-1,1);for(let i=0;i<t0.getDate();i++){const x=addD(pm,i);if(x.getMonth()===pm.getMonth())pmSame+=D[key(x)]||0}}
   const cv=Math.min(NV,Math.floor(tot/VOL)+1),inV=Math.min(VOL,tot-(cv-1)*VOL);
-  const rem=Math.max(0,GOAL-tot),avg=sum(addD(t0,-6),7)/7,avg30=sum(addD(t0,-29),30)/30,pace=avg30||avg;
+  const rem=Math.max(0,GOAL-tot),avg=sum(addD(t0,-6),7)/7,avg30=sum(addD(t0,-29),30)/30;
+  const firstK=keys[0],span=firstK?Math.max(1,Math.round((t0-parse(firstK))/864e5)+1):0,win=Math.min(30,span||30),pace=span?sum(addD(t0,-(win-1)),win)/win:0;
   const eta=pace>0&&rem?addD(t0,Math.ceil(rem/pace)):null;
   // hero
   $('rAll').style.strokeDashoffset=565.49*(1-Math.min(1,tot/GOAL));
@@ -485,6 +499,16 @@ function stats(){
   $('hPct').textContent=(tot/GOAL*100).toFixed(tot<GOAL/10?2:1)+'%';
   $('hVol').textContent='खंड '+cv+' · '+(inV/VOL*100).toFixed(1)+'%';
   $('hRem').textContent=fmt(rem);$('hMala').textContent=fmt(Math.floor(tot/MALA));
+
+  // completion forecast (updates with every tick)
+  {const full=d=>d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();
+   const dur=n=>{if(n<=1)return 'about a day';const y=Math.floor(n/365),mo=Math.floor((n%365)/30.4),dd=Math.round(n-y*365-mo*30.4);return [y?y+(y>1?' years':' year'):'',mo?mo+(mo>1?' months':' month'):'',!y&&dd?dd+(dd>1?' days':' day'):''].filter(Boolean).join(' ')||n+' days'};
+   const at=r=>r>0&&rem?addD(t0,Math.ceil(rem/r)):null;
+   if(!rem){$('fcDate').textContent='Complete';$('fcSub').textContent='All 10,00,000 recited. Anumodana!'}
+   else if(pace>0){const e=at(pace),n=Math.ceil(rem/pace);$('fcDate').textContent=full(e);$('fcSub').textContent='In '+dur(n)+' ('+fmt(n)+' days), at your pace of '+fmt(pace)+' a day ('+(pace/MALA).toFixed(1)+' malas). This updates as you count.'}
+   else{$('fcDate').textContent='—';$('fcSub').textContent='Start counting to see your completion date.'}
+   const rows=[['At your last 7 days\u2019 pace ('+fmt(avg)+'/day)',at(avg)],['At your daily goal ('+fmt(g)+'/day)',at(g)],['At 2 malas a day (216)',at(216)],['At 10 malas a day (1,080)',at(1080)],['Current volume (\u0916\u0902\u0921 '+cv+') finishes',pace>0?addD(t0,Math.ceil((VOL-inV)/pace)):null]];
+   $('fcRows').innerHTML=rows.map(([a,d])=>'<div><span>'+a+'</span><b>'+(d?full(d):'—')+'</b></div>').join('')}
   $('hHead').textContent=!rem?'10 lakh complete. Anumodana!':!tot?'Your jaap begins today':eta?'On pace to finish by '+M[eta.getMonth()]+' '+eta.getFullYear():'Keep going, one page at a time';
   $('hSub').textContent=!tot?'Finish your first page of 9 to see your progress here.':pace>0&&rem?'At about '+fmt(pace)+' a day ('+(pace/MALA).toFixed(1)+' malas). At '+fmt(g)+' a day it would take '+fmt(Math.ceil(rem/g))+' more days.':'Recite a little each day to see your expected finish date.';
   // periods
