@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798025899';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798026443';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -215,6 +215,14 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .per small{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);margin-top:7px}
 .up{color:#3f8a4f}.dn{color:#b4552f}
 :root[data-paper=night] .up{color:#7fbf8a}:root[data-paper=night] .dn{color:#e0906a}
+.calc .cin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.calc .cin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .cin label:first-child{grid-column:1/-1}}
+.calc label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.calc input,.calc select{min-height:46px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
+.calc .cout{margin-top:12px}
+.calc .cout span{display:block;font-size:13px;color:var(--mute)}
+.calc .cout b{display:block;font:400 clamp(24px,5vw,30px)/1.2 "Tiro Devanagari Hindi",serif;color:var(--acc);margin:2px 0}
+.calc .cout small{font-size:13px;color:var(--mute)}
 .fc{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 24px;align-items:center}
 @media(max-width:640px){.fc{grid-template-columns:minmax(0,1fr)}}
 .fch span{display:block;font-size:13px;color:var(--mute)}
@@ -331,6 +339,21 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
       <div><span>Longest streak</span><b id="hL">0</b><small>days</small></div>
       <div><span>7-day average</span><b id="hA7">0</b><small id="hA30">30-day: 0</small></div>
       <div><span>Best day</span><b id="hB">0</b><small id="hBd">—</small></div>
+    </div>
+
+    <h3>Chanting calculator</h3>
+    <p class="note">Try a daily amount to see when you would finish, or pick a date to see what you would need each day.</p>
+    <div class="card calc">
+      <div class="cin">
+        <label>I will chant<input type="number" id="cN" inputmode="numeric" min="1" max="100000"></label>
+        <label>Unit<select id="cU"><option value="1">Navkar a day</option><option value="108">malas a day</option></select></label>
+        <label>Days a week<select id="cW"><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      </div>
+      <div class="cout"><span>You would complete 10 lakh on</span><b id="cDate">—</b><small id="cSub"></small></div>
+      <div class="cin" style="margin-top:16px;border-top:1px solid var(--rule);padding-top:16px">
+        <label>I want to finish by<input type="date" id="cT"></label>
+      </div>
+      <div class="cout"><span>You would need</span><b id="cNeed">—</b><small id="cNeedSub"></small></div>
     </div>
 
     <h3>Last 16 weeks</h3>
@@ -461,15 +484,18 @@ function drawPage(dir){
   document.querySelectorAll('[data-go="1"]').forEach(b=>b.disabled=p>=cur);
   document.querySelectorAll('[data-go="0"]').forEach(b=>{b.hidden=p===cur;const C=loc(Math.min(cur,PAGES));b.textContent=cur>PAGES?'अंतिम पृष्ठ पर लौटें':(C.v!==L.v?'खंड '+dev(C.v)+', ':'')+'पृष्ठ '+dev(C.p)+' पर लौटें'});
 }
+let autoT=null;
+function autoNext(p){clearTimeout(autoT);autoT=setTimeout(()=>{autoT=null;if(covered()||pShown!==p)return;if(curPage(total())<=p)return;vp=null;drawPage(1)},700)}
 function wire(p,s,e,isCur,done){
   document.querySelectorAll('.mc').forEach((c,idx)=>c.addEventListener('change',()=>{
     const n=Number(c.dataset.n),t=total(),target=c.checked?n:n-1;if(target===t)return;
     vp=p;turn(target-t,true);
+    if(c.checked&&total()>=e){autoNext(p);return}
     if(c.checked){const nb=document.querySelectorAll('.blk')[idx+1];if(nb&&nb.scrollIntoView)try{nb.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
   }));
   const b=$('cEnd');if(!b)return;
   b.addEventListener('change',()=>{
-    if(b.checked&&isCur){viewPref.started=null;saveView();const n=e-total();vp=p;if(n>0)turn(n,true);else drawPage(0)}
+    if(b.checked&&isCur){viewPref.started=null;saveView();const n=e-total();vp=p;if(n>0)turn(n,true);else drawPage(0);autoNext(p)}
     else if(!b.checked&&done){viewPref.started=p;saveView();vp=null;turn(-(e-s+1),true)}
   });
 }
@@ -549,6 +575,7 @@ function stats(){
   $('cNote').textContent='Each volume is one lakh: '+fmt(PV)+' pages in '+fmt(Math.ceil(PV/PPC))+' chapters.'+(tot<GOAL&&vEta?' At your pace, खंड '+cv+' finishes around '+dshort(vEta)+' '+vEta.getFullYear()+'.':'');
   let vh='';for(let v=1;v<=NV;v++){const c=Math.max(0,Math.min(VOL,tot-(v-1)*VOL));vh+='<div class="wk'+(fin[v]?' done':v===cv&&tot<GOAL?' cur':'')+'"><span>खंड '+dev(v)+'</span><div class="tr"><i style="width:'+(c/VOL*100).toFixed(2)+'%"></i></div><b>'+(fin[v]?'✓ '+dshort(parse(fin[v])):c?(c/VOL*100).toFixed(1)+'%':'—')+'</b></div>'}$('vols').innerHTML=vh;
   $('goalsel').value=String(g);
+  try{calc()}catch(e){}
   // every day + details
   {let run=0;const asc=Object.keys(D).filter(isKey).filter(k=>D[k]>0||(meta[k]&&(meta[k].t||meta[k].u||meta[k].c.length))).sort();const cum={};for(const k of asc){run+=D[k]||0;cum[k]=run}
    $('allRows').innerHTML=asc.slice().reverse().map(k=>{const m=meta[k]||{};return '<tr data-k="'+k+'"><td>'+dshort(parse(k))+' '+parse(k).getFullYear()+'</td><td class="n">'+fmt(D[k]||0)+'</td><td class="n">'+(m.t?fmt(m.t):'—')+'</td><td class="n">'+(m.u?fmt(m.u):'—')+'</td><td class="n">'+fmt(cum[k])+'</td></tr>'}).join('')||'<tr><td colspan="5" style="color:var(--mute)">No days recorded yet.</td></tr>';
@@ -758,6 +785,25 @@ $('text').addEventListener('click',e=>{if(covered())return;const mt=e.target.clo
   if(e.detail>1){clearTimeout(tickT);tickT=null;return}
   const c=mt.parentNode.querySelector('.mc');if(!c||c.checked||c.disabled)return;
   clearTimeout(tickT);tickT=setTimeout(()=>{tickT=null;if(covered()||c.checked||c.disabled||!c.isConnected)return;c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))},300)});
+
+// chanting calculator
+function calc(){const t0=today0(),rem=Math.max(0,GOAL-total());
+  const full=d=>d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();
+  const dur=n=>{const y=Math.floor(n/365),mo=Math.floor((n%365)/30.4),dd=Math.round(n-y*365-mo*30.4);return [y?y+(y>1?' years':' year'):'',mo?mo+(mo>1?' months':' month'):'',!y&&dd?dd+(dd>1?' days':' day'):''].filter(Boolean).join(' ')||'today'};
+  const per=Math.max(0,Number($('cN').value)||0)*Number($('cU').value),wk=Number($('cW').value)||7;
+  if(!rem){$('cDate').textContent='Complete';$('cSub').textContent='';}
+  else if(per>0){const perDay=per*wk/7,n=Math.ceil(rem/perDay),e=addD(t0,n);$('cDate').textContent=full(e);
+    $('cSub').textContent='In '+dur(n)+' ('+fmt(n)+' days). That is '+fmt(per)+' Navkar ('+(per/MALA).toFixed(1)+' malas) on each of '+wk+' days a week, for the '+fmt(rem)+' remaining.'}
+  else{$('cDate').textContent='—';$('cSub').textContent='Enter how many you plan to chant.'}
+  const tv=$('cT').value;
+  if(isKey(tv)&&rem){const n=Math.round((parse(tv)-t0)/864e5);
+    if(n<1){$('cNeed').textContent='—';$('cNeedSub').textContent='Pick a date after today.'}
+    else{const pd=Math.ceil(rem/n);$('cNeed').textContent=fmt(pd)+' a day';$('cNeedSub').textContent='About '+(pd/MALA).toFixed(1)+' malas every day for '+fmt(n)+' days ('+dur(n)+'), or '+fmt(Math.ceil(rem/(n*6/7)))+' a day if you take one day off each week.'}}
+  else{$('cNeed').textContent='—';$('cNeedSub').textContent=rem?'Pick a target date.':''}
+}
+$('cN').value=settings.daily;
+{const d=addD(today0(),365*2);$('cT').value=key(d);$('cT').min=key(addD(today0(),1))}
+['cN','cU','cW','cT'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
