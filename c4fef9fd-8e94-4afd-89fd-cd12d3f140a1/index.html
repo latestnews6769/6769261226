@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798026443';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798026733';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -219,7 +219,9 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 @media(max-width:560px){.calc .cin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .cin label:first-child{grid-column:1/-1}}
 .calc label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .calc input,.calc select{min-height:46px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
-.calc .cout{margin-top:12px}
+.calc .cout{margin-top:12px;border-radius:10px;padding:10px 12px;margin-left:-12px;margin-right:-12px;transition:background .6s}
+.calc .cout.flash{background:color-mix(in srgb,var(--acc) 14%,transparent);transition:none}
+.cbtn{margin-top:12px;min-height:46px;padding:0 22px;border-radius:10px;border:0;background:var(--acc);color:var(--bg);font-weight:600;font-size:16px;cursor:pointer;width:100%}
 .calc .cout span{display:block;font-size:13px;color:var(--mute)}
 .calc .cout b{display:block;font:400 clamp(24px,5vw,30px)/1.2 "Tiro Devanagari Hindi",serif;color:var(--acc);margin:2px 0}
 .calc .cout small{font-size:13px;color:var(--mute)}
@@ -349,11 +351,13 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
         <label>Unit<select id="cU"><option value="1">Navkar a day</option><option value="108">malas a day</option></select></label>
         <label>Days a week<select id="cW"><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
       </div>
-      <div class="cout"><span>You would complete 10 lakh on</span><b id="cDate">—</b><small id="cSub"></small></div>
+      <button type="button" class="cbtn" id="cGo1">Calculate</button>
+      <div class="cout" id="cOut1"><span>You would complete 10 lakh on</span><b id="cDate">—</b><small id="cSub"></small></div>
       <div class="cin" style="margin-top:16px;border-top:1px solid var(--rule);padding-top:16px">
         <label>I want to finish by<input type="date" id="cT"></label>
       </div>
-      <div class="cout"><span>You would need</span><b id="cNeed">—</b><small id="cNeedSub"></small></div>
+      <button type="button" class="cbtn" id="cGo2">Calculate</button>
+      <div class="cout" id="cOut2"><span>You would need</span><b id="cNeed">—</b><small id="cNeedSub"></small></div>
     </div>
 
     <h3>Last 16 weeks</h3>
@@ -803,7 +807,8 @@ function calc(){const t0=today0(),rem=Math.max(0,GOAL-total());
 }
 $('cN').value=settings.daily;
 {const d=addD(today0(),365*2);$('cT').value=key(d);$('cT').min=key(addD(today0(),1))}
-['cN','cU','cW','cT'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
+['cN','cU','cW','cT'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc);$(i).addEventListener('keyup',calc)});
+[['cGo1','cOut1'],['cGo2','cOut2']].forEach(([b,o])=>$(b).addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}calc();const el=$(o);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),50);try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}));
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
