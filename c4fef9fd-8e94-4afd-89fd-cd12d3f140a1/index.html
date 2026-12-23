@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798013698';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798013800';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -546,7 +546,7 @@ const covered=()=>$('cover').classList.contains('on');
 const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,input,select,label,.sheet,.gd');
 // desktop: double-click hides the book, triple-click on the notes brings it back
 addEventListener('dblclick',e=>{if(covered()||skip(e))return;e.preventDefault();cover()});
-addEventListener('click',e=>{if(covered()&&e.detail>=3){e.preventDefault();uncover()}});
+let clk=[];addEventListener('click',e=>{if(!covered()){clk=[];return}const n=Date.now();clk=clk.filter(x=>n-x<900);clk.push(n);if(e.detail>=3||clk.length>=3){e.preventDefault();clk=[];uncover()}});
 // phone: double-tap hides, triple-tap on the notes brings it back
 let taps=[];addEventListener('touchend',e=>{if(skip(e)){taps=[];return}const n=Date.now();taps=taps.filter(x=>n-x<650);taps.push(n);
   if(!covered()&&taps.length>=2&&n-taps[taps.length-2]<320){e.preventDefault();taps=[];cover()}
