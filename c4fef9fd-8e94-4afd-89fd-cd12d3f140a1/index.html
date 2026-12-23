@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798013599';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798013698';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -125,8 +125,8 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 <style>
 #cover{position:fixed;inset:0;z-index:50;background:var(--cv);color:var(--cvink);overflow-y:auto;font:16px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none}
 #cover.on{display:block}
-#cover .bar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
-#cover .bar b{color:var(--cvink)}
+#cover .cvbar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
+#cover .cvbar b{color:var(--cvink)}
 #cover article{max-width:760px;margin:0 auto;padding:22px 20px 60px}
 #cover h1{font:700 30px/1.25 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0 0 6px}
 #cover .meta{color:var(--cvmute);font-size:14px;margin:0 0 18px}
@@ -134,7 +134,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover pre{background:var(--cvsoft);border:1px solid var(--cvrule);border-radius:6px;padding:14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 #cover table{border-collapse:collapse;font-size:14px}#cover td,#cover th{border:1px solid var(--cvrule);padding:6px 12px;text-align:left}
 </style>
-<div id="cover" aria-hidden="true"><div class="bar"><b>DSA Notes</b><span>Arrays</span><span>Searching</span><span>Sorting</span><span>Graphs</span><span>Dynamic Programming</span></div><article id="cvA"></article></div>
+<div id="cover" aria-hidden="true"><div class="cvbar"><b>DSA Notes</b><span>Arrays</span><span>Searching</span><span>Sorting</span><span>Graphs</span><span>Dynamic Programming</span></div><article id="cvA"></article></div>
 <style>
 .pgb{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:36px;padding:0 8px;cursor:pointer;text-decoration:underline dotted var(--rule);text-underline-offset:4px}
 .gd{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.25);display:grid;place-items:end center;padding:0 12px max(12px,env(safe-area-inset-bottom))}
