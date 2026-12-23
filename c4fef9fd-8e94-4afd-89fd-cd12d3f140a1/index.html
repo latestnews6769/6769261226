@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798026733';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798027012';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -212,6 +212,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .per b{display:block;font:400 34px/1.1 "Tiro Devanagari Hindi",serif;margin:2px 0 8px}
 .bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .5s}
+.per small.tm{display:block;margin-top:6px;border-top:1px solid var(--rule);padding-top:6px}.per small.tm b{color:var(--ink);font-weight:600}
 .per small{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);margin-top:7px}
 .up{color:#3f8a4f}.dn{color:#b4552f}
 :root[data-paper=night] .up{color:#7fbf8a}:root[data-paper=night] .dn{color:#e0906a}
@@ -326,9 +327,9 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
     </div>
 
     <div class="periods">
-      <div class="card per"><span>Today</span><b id="pD">0</b><div class="bar"><i id="pDb"></i></div><small><span id="pDg"></span><span id="pDc"></span></small></div>
-      <div class="card per"><span id="pWl">This week</span><b id="pW">0</b><div class="bar"><i id="pWb"></i></div><small><span id="pWg"></span><span id="pWc"></span></small></div>
-      <div class="card per"><span id="pMl">This month</span><b id="pM">0</b><div class="bar"><i id="pMb"></i></div><small><span id="pMg"></span><span id="pMc"></span></small></div>
+      <div class="card per"><span>Today</span><b id="pD">0</b><div class="bar"><i id="pDb"></i></div><small><span id="pDg"></span><span id="pDc"></span></small><small class="tm">Time spent: <b id="pDt">—</b></small></div>
+      <div class="card per"><span id="pWl">This week</span><b id="pW">0</b><div class="bar"><i id="pWb"></i></div><small><span id="pWg"></span><span id="pWc"></span></small><small class="tm">Time spent: <b id="pWt">—</b></small></div>
+      <div class="card per"><span id="pMl">This month</span><b id="pM">0</b><div class="bar"><i id="pMb"></i></div><small><span id="pMg"></span><span id="pMc"></span></small><small class="tm">Time spent: <b id="pMt">—</b></small></div>
     </div>
 
     <div class="card fc">
@@ -380,7 +381,7 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
 
     <h3>Every day</h3>
     <p class="note" id="allNote">Your full record, newest first. Nothing is ever deleted: a day you undo stays here with its new count.</p>
-    <div class="card"><div class="scroll" style="max-height:340px;overflow-y:auto"><table class="alld"><thead><tr><th>Date</th><th class="n">Count</th><th class="n">Ticked</th><th class="n">Undone</th><th class="n">Total so far</th></tr></thead><tbody id="allRows"></tbody></table></div>
+    <div class="card"><div class="scroll" style="max-height:340px;overflow-y:auto"><table class="alld"><thead><tr><th>Date</th><th class="n">Count</th><th class="n">Ticked</th><th class="n">Undone</th><th class="n">Time</th><th class="n">Total so far</th></tr></thead><tbody id="allRows"></tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="btn" type="button" id="csvBtn">Copy all days as CSV</button></div><textarea id="csvOut" readonly hidden style="width:100%;height:120px;margin-top:8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:12px/1.4 ui-monospace,monospace;padding:8px"></textarea></div>
     <div class="two" style="margin-top:30px">
       <div><h3>Weekly</h3><p class="note">Last 8 weeks, Monday to Sunday.</p><div class="card" id="weeks"></div></div>
@@ -441,9 +442,10 @@ if(!viewPref.w1){viewPref.w1=1;if(viewPref.paper==='paper')viewPref.paper='white
 const saveView=()=>{try{localStorage.setItem(LV,JSON.stringify(viewPref))}catch(e){}};
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in o.days||{})if(isKey(k))days[k]=Math.max(0,Number(o.days[k])||0);for(const k in o.meta||{})if(isKey(k))meta[k]=cleanMeta(o.meta[k]);if(o.settings&&o.settings.daily)settings.daily=Number(o.settings.daily)||MALA}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,meta,settings}))}catch(e){}}
-function cleanMeta(o){const m={t:0,u:0,h:{},f:0,l:0,c:[]};if(!o||typeof o!=='object')return m;m.t=Math.max(0,Number(o.t)||0);m.u=Math.max(0,Number(o.u)||0);m.f=Number(o.f)||0;m.l=Number(o.l)||0;
+function cleanMeta(o){const m={t:0,u:0,h:{},f:0,l:0,c:[],s:0};if(!o||typeof o!=='object')return m;m.s=Math.max(0,Math.round(Number(o.s)||0));m.t=Math.max(0,Number(o.t)||0);m.u=Math.max(0,Number(o.u)||0);m.f=Number(o.f)||0;m.l=Number(o.l)||0;
  if(o.h&&typeof o.h==='object')for(const k in o.h){const hr=Number(k);if(hr>=0&&hr<24&&Array.isArray(o.h[k]))m.h[hr]=[Math.max(0,Number(o.h[k][0])||0),Math.max(0,Number(o.h[k][1])||0)]}
  if(Array.isArray(o.c))m.c=o.c.filter(Array.isArray).slice(-50).map(x=>[Number(x[0])||0,Number(x[1])||0,Number(x[2])||0]);return m}
+function fdur(x){x=Math.round(x||0);if(x<60)return x?'<1 min':'—';const h=Math.floor(x/3600),mi=Math.round((x%3600)/60);return h?h+' h'+(mi?' '+mi+' min':''):mi+' min'}
 function mt(k){return meta[k]||(meta[k]=cleanMeta(null))}
 function note(k,ticks,undos){const m=mt(k),now=Date.now(),hr=new Date().getHours();const b=m.h[hr]||(m.h[hr]=[0,0]);b[0]+=ticks;b[1]+=undos;m.t+=ticks;m.u+=undos;if(ticks){if(!m.f)m.f=now;m.l=now}}
 function setStatus(s){$('status').textContent={saving:'Saving…',saved:'Synced to your private GitHub notes.',local:'Saved in this browser only. Open your sync setup link once on this browser to sync.',err:'Could not save just now; it will retry on your next page.',slow:'Your saved reading can’t be reached yet. Pages are kept here.'}[s]||s}
@@ -530,6 +532,9 @@ function stats(){
   $('hVol').textContent='खंड '+cv+' · '+(inV/VOL*100).toFixed(1)+'%';
   $('hRem').textContent=fmt(rem);$('hMala').textContent=fmt(Math.floor(tot/MALA));
 
+  {const secs=(f,n)=>{let x=0;for(let i=0;i<n;i++){const m=meta[key(addD(f,i))];if(m)x+=m.s||0}return x};
+   const ms=Object.keys(meta).filter(k=>isKey(k)&&parse(k).getFullYear()===y&&parse(k).getMonth()===mo).reduce((a,k)=>a+(meta[k].s||0),0);
+   $('pDt').textContent=fdur((meta[tk]||{}).s);$('pWt').textContent=fdur(secs(wk,7));$('pMt').textContent=fdur(ms)}
   // completion forecast (updates with every tick)
   {const full=d=>d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear();
    const dur=n=>{if(n<=1)return 'about a day';const y=Math.floor(n/365),mo=Math.floor((n%365)/30.4),dd=Math.round(n-y*365-mo*30.4);return [y?y+(y>1?' years':' year'):'',mo?mo+(mo>1?' months':' month'):'',!y&&dd?dd+(dd>1?' days':' day'):''].filter(Boolean).join(' ')||n+' days'};
@@ -582,7 +587,7 @@ function stats(){
   try{calc()}catch(e){}
   // every day + details
   {let run=0;const asc=Object.keys(D).filter(isKey).filter(k=>D[k]>0||(meta[k]&&(meta[k].t||meta[k].u||meta[k].c.length))).sort();const cum={};for(const k of asc){run+=D[k]||0;cum[k]=run}
-   $('allRows').innerHTML=asc.slice().reverse().map(k=>{const m=meta[k]||{};return '<tr data-k="'+k+'"><td>'+dshort(parse(k))+' '+parse(k).getFullYear()+'</td><td class="n">'+fmt(D[k]||0)+'</td><td class="n">'+(m.t?fmt(m.t):'—')+'</td><td class="n">'+(m.u?fmt(m.u):'—')+'</td><td class="n">'+fmt(cum[k])+'</td></tr>'}).join('')||'<tr><td colspan="5" style="color:var(--mute)">No days recorded yet.</td></tr>';
+   $('allRows').innerHTML=asc.slice().reverse().map(k=>{const m=meta[k]||{};return '<tr data-k="'+k+'"><td>'+dshort(parse(k))+' '+parse(k).getFullYear()+'</td><td class="n">'+fmt(D[k]||0)+'</td><td class="n">'+(m.t?fmt(m.t):'—')+'</td><td class="n">'+(m.u?fmt(m.u):'—')+'</td><td class="n">'+fdur(m.s)+'</td><td class="n">'+fmt(cum[k])+'</td></tr>'}).join('')||'<tr><td colspan="6" style="color:var(--mute)">No days recorded yet.</td></tr>';
    $('allNote').textContent='Your full record, newest first: '+asc.length+(asc.length===1?' day':' days')+'. Nothing is ever deleted: a day you undo stays here with its new count.';
    window.__cum=cum;}
   showDay();
@@ -738,7 +743,7 @@ function showDay(){
   let before=0;for(const d in days)if(isKey(d)&&d<k)before+=days[d]||0;
   const vol=n=>{const v=Math.floor((n-1)/VOL)+1;return 'खंड '+v+' #'+fmt(n-(v-1)*VOL)};
   const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
-  const items=[['Count',fmt(c)],['Malas',(c/MALA).toFixed(1)],['Navkar numbers',c?vol(before+1)+' – '+(vol(before+c).split(' #')[0]===vol(before+1).split(' #')[0]?'#'+vol(before+c).split(' #')[1]:vol(before+c)):'—'],['Ticked',m.t?fmt(m.t):'—'],['Undone',m.u?fmt(m.u):'—'],['First – last tick',m.f?tm(m.f)+' – '+tm(m.l):'—']];
+  const items=[['Count',fmt(c)],['Malas',(c/MALA).toFixed(1)],['Navkar numbers',c?vol(before+1)+' – '+(vol(before+c).split(' #')[0]===vol(before+1).split(' #')[0]?'#'+vol(before+c).split(' #')[1]:vol(before+c)):'—'],['Ticked',m.t?fmt(m.t):'—'],['Undone',m.u?fmt(m.u):'—'],['First – last tick',m.f?tm(m.f)+' – '+tm(m.l):'—'],['Time spent',fdur(m.s)],['Speed',m.s>=60&&c?(c/(m.s/60)).toFixed(1)+' per min':'—']];
   $('ddK').innerHTML=items.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('');
   const hs=[];let mx=1;for(let h=0;h<24;h++){const b=m.h[h]||[0,0];hs.push(b);mx=Math.max(mx,b[0]+b[1])}
   $('ddH').innerHTML=hs.map((b,h)=>'<div title="'+(h%12||12)+(h<12?'am':'pm')+': '+b[0]+' ticked'+(b[1]?', '+b[1]+' undone':'')+'"><i class="u" style="height:'+(b[1]/mx*100).toFixed(1)+'%"></i><i style="height:'+(b[0]/mx*100).toFixed(1)+'%"></i></div>').join('');
@@ -753,7 +758,7 @@ const jump=k=>{if(!isKey(k))return;ddK=k;showDay();try{$('ddDate').closest('.car
 $('allRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)jump(r.dataset.k)});
 $('chart').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)jump(c.dataset.k)});
 $('heat').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)jump(c.dataset.k)});
-$('csvBtn').addEventListener('click',()=>{const ks=Object.keys(days).filter(isKey).sort();let run=0;const rows=['date,count,ticked,undone,total_so_far,first_tick,last_tick'];for(const k of ks){run+=days[k]||0;const m=meta[k]||{};const t=x=>x?new Date(x).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';rows.push([k,days[k]||0,m.t||0,m.u||0,run,t(m.f),t(m.l)].join(','))}
+$('csvBtn').addEventListener('click',()=>{const ks=Object.keys(days).filter(isKey).sort();let run=0;const rows=['date,count,ticked,undone,minutes_spent,total_so_far,first_tick,last_tick'];for(const k of ks){run+=days[k]||0;const m=meta[k]||{};const t=x=>x?new Date(x).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';rows.push([k,days[k]||0,m.t||0,m.u||0,Math.round((m.s||0)/60),run,t(m.f),t(m.l)].join(','))}
   const o=$('csvOut');o.value=rows.join('\n');o.hidden=false;o.select();try{navigator.clipboard.writeText(o.value)}catch(e){}});
 document.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('#cover')||$('page'),y=b.dataset.sc==='top'?0:p.scrollHeight;try{p.scrollTo({top:y,behavior:'smooth'})}catch(e){p.scrollTop=y}}));
 $('hdt').addEventListener('click',()=>{const o=document.documentElement.classList.toggle('hdopen');$('hdt').setAttribute('aria-expanded',o);$('hdt').setAttribute('aria-label',o?'Hide details':'Show details')});
@@ -809,6 +814,17 @@ $('cN').value=settings.daily;
 {const d=addD(today0(),365*2);$('cT').value=key(d);$('cT').min=key(addD(today0(),1))}
 ['cN','cU','cW','cT'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc);$(i).addEventListener('keyup',calc)});
 [['cGo1','cOut1'],['cGo2','cOut2']].forEach(([b,o])=>$(b).addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}calc();const el=$(o);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),50);try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}));
+
+// time spent: counts seconds while the page is open and you've ticked or touched it in the last 2 minutes
+let lastAct=0,tDirty=false;
+const act=()=>{lastAct=Date.now()};
+['touchstart','click','keydown','wheel'].forEach(t=>addEventListener(t,act,{passive:true,capture:true}));
+$('page').addEventListener('scroll',act,{passive:true});$('cover').addEventListener('scroll',act,{passive:true});
+setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>120000)return;const k=key(today0()),m=mt(k);m.s=(m.s||0)+5;tDirty=true;
+  if($('sheet').classList.contains('on')){const e=$('pDt');if(e)e.textContent=fdur(m.s)}},5000);
+const flushTime=()=>{if(!tDirty)return;tDirty=false;touch(key(today0()))};
+setInterval(flushTime,60000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTime()});addEventListener('pagehide',flushTime);
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
@@ -822,7 +838,7 @@ applyView();loadLocal();drawPage(0);
     for(const k of dirty)if(k in days)fresh[k]=days[k];
     for(const k in recent){const r=recent[k];if(Date.now()-r.at<20000&&k in days&&fresh[k]!==r.v)fresh[k]=days[k];else if(Date.now()-r.at>=20000)delete recent[k]}
     if(s.metadata.fromCache)for(const k in days)if(!(k in fresh))fresh[k]=days[k];
-    for(const k in fresh)if(!(fresh[k]!==days[k]&&k in days&&fresh[k]===days[k])&&!(dirty.has(k))&&!(recent[k]&&Date.now()-recent[k].at<20000)&&fm[k])meta[k]=fm[k];
+    for(const k in fresh)if(!(fresh[k]!==days[k]&&k in days&&fresh[k]===days[k])&&!(dirty.has(k))&&!(recent[k]&&Date.now()-recent[k].at<20000)&&fm[k]){if(meta[k])fm[k].s=Math.max(fm[k].s||0,meta[k].s||0);meta[k]=fm[k]}
     days=fresh;if(sset&&!dirty.has('settings'))settings.daily=sset;saveLocal();
     if(total()!==shown)drawPage(0);if($('sheet').classList.contains('on'))stats();
   },()=>{clearTimeout(loadT);col=null;setStatus('local')});
