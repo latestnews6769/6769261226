@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798024277';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798024957';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -427,7 +427,7 @@ function drawPage(dir){
     s=L.s;e=L.e;done=t>=e;isCur=p===cur;
     const canUndo=done&&t===e;
     const today=days[key(today0())]||0,edit=t>=s-1&&t<=e;
-    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?i===t:true);body+='<div class="blk row2"><div class="mkc"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><button type="button" class="hx" aria-label="Hide text">×</button></div><div class="mt">'+MANTRA+'</div></div>'}
+    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?i===t:true);body+='<div class="blk row2"><div class="mkc"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><button type="button" class="hx" aria-label="Close">×</button></div><div class="mt">'+MANTRA+'</div></div>'}
     const head=L.p===1?'<div class="title bt" style="padding:10px 0 6px">'+ORN+'<h1>णमोकार ग्रंथ</h1><p>खंड '+dev(L.v)+'</p></div>':'';
     const topOn=done||(isCur&&viewPref.started===p);
     html=head+body
@@ -722,8 +722,8 @@ addEventListener('touchend',e=>{if(!swiped)return;const tx=$('text'),t=e.changed
 // × hides all the text at once (count is untouched); 5 quick clicks or taps anywhere bring it back
 const isHid=()=>document.documentElement.classList.contains('hid');
 function setHid(on){document.documentElement.classList.toggle('hid',on);if(on)document.documentElement.classList.remove('hdopen');try{localStorage.setItem('navkar-hid',on?'1':'')}catch(e){}}
-try{if(localStorage.getItem('navkar-hid')==='1')document.documentElement.classList.add('hid')}catch(e){}
-$('text').addEventListener('click',e=>{if(e.target.closest('.hx')){e.preventDefault();e.stopPropagation();setHid(true)}});
+try{localStorage.removeItem('navkar-hid')}catch(e){}
+$('text').addEventListener('click',e=>{if(e.target.closest('.hx')){e.preventDefault();e.stopPropagation();cover()}});
 let hseq=0,hlast=0;addEventListener('click',e=>{if(!isHid())return;const n=Date.now();hseq=n-hlast<450?hseq+1:1;hlast=n;if(hseq>=5){hseq=0;setHid(false)}},true);
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
