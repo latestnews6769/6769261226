@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798023345';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798024277';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -91,7 +91,11 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .blk.row2{display:grid;grid-template-columns:clamp(52px,14vw,72px) minmax(0,1fr);align-items:stretch;gap:4px}
 .blk.row2 .mt{padding-right:clamp(0px,4vw,52px)}
 :root[data-side=right] .blk.row2{grid-template-columns:minmax(0,1fr) clamp(52px,14vw,72px)}
-:root[data-side=right] .blk.row2 .mk{order:2}
+:root[data-side=right] .blk.row2 .mkc{order:2}
+.mkc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.hx{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;opacity:.7}
+.hx:hover{opacity:1}
+:root.hid .text,:root.hid .foot,:root.hid .hint,:root.hid .nav .udw,:root.hid .hdt{visibility:hidden}
 :root[data-side=right] .blk.row2 .mt{padding-right:0;padding-left:clamp(0px,4vw,52px)}
 .mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:44px;cursor:pointer;color:var(--mute);font-size:calc(var(--fs,22px)*.62);border-radius:10px;-webkit-tap-highlight-color:transparent}
 .mk:active{background:var(--rule)}
@@ -423,7 +427,7 @@ function drawPage(dir){
     s=L.s;e=L.e;done=t>=e;isCur=p===cur;
     const canUndo=done&&t===e;
     const today=days[key(today0())]||0,edit=t>=s-1&&t<=e;
-    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?i===t:true);body+='<div class="blk row2"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><div class="mt">'+MANTRA+'</div></div>'}
+    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?i===t:true);body+='<div class="blk row2"><div class="mkc"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><button type="button" class="hx" aria-label="Hide text">×</button></div><div class="mt">'+MANTRA+'</div></div>'}
     const head=L.p===1?'<div class="title bt" style="padding:10px 0 6px">'+ORN+'<h1>णमोकार ग्रंथ</h1><p>खंड '+dev(L.v)+'</p></div>':'';
     const topOn=done||(isCur&&viewPref.started===p);
     html=head+body
@@ -626,7 +630,7 @@ function cover(){
 }
 const uncover=()=>{clearTimeout(addT);addT=null;$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
 const covered=()=>$('cover').classList.contains('on');
-const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,input,select,label,.sheet,.gd');
+const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,.mkc,input,select,label,.sheet,.gd');
 // on the notes: links switch topic; double-click adds 1 Navkar (after a short pause, so a triple-click can cancel it)
 let addT=null,lastTouch=0;
 function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}const v=$('cvViews');if(v)v.textContent=cvViews().toLocaleString('en-IN')}
@@ -634,11 +638,11 @@ function queueAdd(){clearTimeout(addT);addT=setTimeout(addOne,450)}
 $('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
   if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
 // desktop
-addEventListener('dblclick',e=>{if(Date.now()-lastTouch<700)return;if(covered()){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();queueAdd();return}if(skip(e))return;e.preventDefault();cover()});
+addEventListener('dblclick',e=>{if(isHid())return;if(Date.now()-lastTouch<700)return;if(covered()){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();queueAdd();return}if(skip(e))return;e.preventDefault();cover()});
 let cseq=0,clast=0;addEventListener('click',e=>{if(!covered()||(e.target.closest&&e.target.closest('button'))){cseq=0;return}const n=Date.now();cseq=n-clast<420?cseq+1:1;clast=n;const k=Math.max(cseq,e.detail||0);
   if(k>=3){clearTimeout(addT);addT=null}if(k>=4){e.preventDefault();cseq=0;uncover()}});
 // phone
-let taps=[];addEventListener('touchend',e=>{lastTouch=Date.now();if(swiped||skip(e)||(covered()&&e.target.closest&&e.target.closest('button,a'))){taps=[];return}const n=Date.now();if(taps.length&&n-taps[taps.length-1]>330)taps=[];taps.push(n);
+let taps=[];addEventListener('touchend',e=>{lastTouch=Date.now();if(isHid()){taps=[];return}if(swiped||skip(e)||(covered()&&e.target.closest&&e.target.closest('button,a'))){taps=[];return}const n=Date.now();if(taps.length&&n-taps[taps.length-1]>330)taps=[];taps.push(n);
   if(!covered()){if(taps.length>=2){e.preventDefault();taps=[];cover()}return}
   if(taps.length===3){e.preventDefault();clearTimeout(addT);addT=null;return}
   if(taps.length>=4){e.preventDefault();taps=[];uncover();return}
@@ -699,7 +703,7 @@ $('hdt').addEventListener('click',()=>{const o=document.documentElement.classLis
 
 // swipe to turn pages like a reading app: drag right-to-left = next page, left-to-right = previous page
 let sx=0,sy=0,st=0,swiped=false,horiz=null;
-const canSwipe=()=>!covered()&&!$('sheet').classList.contains('on')&&$('gdlg').hidden;
+const canSwipe=()=>!isHid()&&!covered()&&!$('sheet').classList.contains('on')&&$('gdlg').hidden;
 addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();swiped=false;horiz=null},{passive:true});
 addEventListener('touchmove',e=>{const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>12||Math.abs(dy)>12)swiped=true;
   if(horiz===null&&(Math.abs(dx)>12||Math.abs(dy)>12))horiz=Math.abs(dx)>Math.abs(dy)*1.2;
@@ -714,6 +718,13 @@ addEventListener('touchend',e=>{if(!swiped)return;const tx=$('text'),t=e.changed
     setTimeout(()=>{tx.style.transition='none';tx.style.transform='translateX('+(dx<0?40:-40)+'px)';b.click();
       setTimeout(()=>{tx.style.transition='transform .2s,opacity .2s';tx.style.transform='';tx.style.opacity='';setTimeout(()=>{tx.style.transition=''},220)},150)},150)}
   else{reset();const p=$('page');p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')}},{passive:true});
+
+// × hides all the text at once (count is untouched); 5 quick clicks or taps anywhere bring it back
+const isHid=()=>document.documentElement.classList.contains('hid');
+function setHid(on){document.documentElement.classList.toggle('hid',on);if(on)document.documentElement.classList.remove('hdopen');try{localStorage.setItem('navkar-hid',on?'1':'')}catch(e){}}
+try{if(localStorage.getItem('navkar-hid')==='1')document.documentElement.classList.add('hid')}catch(e){}
+$('text').addEventListener('click',e=>{if(e.target.closest('.hx')){e.preventDefault();e.stopPropagation();setHid(true)}});
+let hseq=0,hlast=0;addEventListener('click',e=>{if(!isHid())return;const n=Date.now();hseq=n-hlast<450?hseq+1:1;hlast=n;if(hseq>=5){hseq=0;setHid(false)}},true);
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
