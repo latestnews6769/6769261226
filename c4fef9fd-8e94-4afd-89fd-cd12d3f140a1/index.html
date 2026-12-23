@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798014631';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798014941';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -622,16 +622,18 @@ const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,i
 // on the notes: links switch topic; double-click adds 1 Navkar (after a short pause, so a triple-click can cancel it)
 let addT=null,lastTouch=0;
 function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}const v=$('cvViews');if(v)v.textContent=cvViews().toLocaleString('en-IN')}
-function queueAdd(){clearTimeout(addT);addT=setTimeout(addOne,380)}
+function queueAdd(){clearTimeout(addT);addT=setTimeout(addOne,450)}
 $('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
   if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
 // desktop
 addEventListener('dblclick',e=>{if(Date.now()-lastTouch<700)return;if(covered()){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();queueAdd();return}if(skip(e))return;e.preventDefault();cover()});
-addEventListener('click',e=>{if(covered()&&e.detail>=3&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();uncover()}});
+let cseq=0,clast=0;addEventListener('click',e=>{if(!covered()||(e.target.closest&&e.target.closest('button'))){cseq=0;return}const n=Date.now();cseq=n-clast<420?cseq+1:1;clast=n;const k=Math.max(cseq,e.detail||0);
+  if(k>=3){clearTimeout(addT);addT=null}if(k>=4){e.preventDefault();cseq=0;uncover()}});
 // phone
 let taps=[];addEventListener('touchend',e=>{lastTouch=Date.now();if(skip(e)||(covered()&&e.target.closest&&e.target.closest('button,a'))){taps=[];return}const n=Date.now();if(taps.length&&n-taps[taps.length-1]>330)taps=[];taps.push(n);
   if(!covered()){if(taps.length>=2){e.preventDefault();taps=[];cover()}return}
-  if(taps.length>=3){e.preventDefault();taps=[];uncover();return}
+  if(taps.length===3){e.preventDefault();clearTimeout(addT);addT=null;return}
+  if(taps.length>=4){e.preventDefault();taps=[];uncover();return}
   if(taps.length===2){e.preventDefault();queueAdd()}},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cover').classList.contains('on'))$('cover').classList.remove('on')});
 
