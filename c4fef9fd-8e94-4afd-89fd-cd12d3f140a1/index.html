@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798013800';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798014448';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -127,6 +127,16 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover.on{display:block}
 #cover .cvbar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
 #cover .cvbar b{color:var(--cvink)}
+#cover .cvbar{position:sticky;top:0;z-index:1}
+#cover .cvbar a{color:var(--cvmute);text-decoration:none;padding:4px 0}
+#cover .cvbar a.on{color:var(--cvink);font-weight:600}
+#cover article a{color:#2f6fd6;text-decoration:none}
+#cover .crumb{font-size:13px;color:var(--cvmute);margin:0 0 6px}
+#cover ol,#cover ul{padding-left:22px}#cover li{margin:4px 0}
+#cover .rel a{display:inline-block;margin:0 14px 8px 0}
+#cover .nxt{margin-top:28px;font-weight:600}
+#cover .cvfoot{border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:13px;padding:18px 20px 40px;text-align:center}
+
 #cover article{max-width:760px;margin:0 auto;padding:22px 20px 60px}
 #cover h1{font:700 30px/1.25 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0 0 6px}
 #cover .meta{color:var(--cvmute);font-size:14px;margin:0 0 18px}
@@ -134,7 +144,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover pre{background:var(--cvsoft);border:1px solid var(--cvrule);border-radius:6px;padding:14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 #cover table{border-collapse:collapse;font-size:14px}#cover td,#cover th{border:1px solid var(--cvrule);padding:6px 12px;text-align:left}
 </style>
-<div id="cover" aria-hidden="true"><div class="cvbar"><b>DSA Notes</b><span>Arrays</span><span>Searching</span><span>Sorting</span><span>Graphs</span><span>Dynamic Programming</span></div><article id="cvA"></article></div>
+<div id="cover" aria-hidden="true"><nav class="cvbar" id="cvNav"></nav><article id="cvA"></article><footer class="cvfoot">DSA Notes · Practice notes for coding interviews · Arrays · Searching · Sorting · Graphs · Dynamic Programming</footer></div>
 <style>
 .pgb{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:36px;padding:0 8px;cursor:pointer;text-decoration:underline dotted var(--rule);text-underline-offset:4px}
 .gd{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.25);display:grid;place-items:end center;padding:0 12px max(12px,env(safe-area-inset-bottom))}
@@ -527,30 +537,99 @@ setInterval(()=>{if($('sheet').classList.contains('on'))stats()},60000);
 // quick cover: double-click / double-tap shows study notes; again to return
 const GFG=['https://www.geeksforgeeks.org/binary-search/','https://www.geeksforgeeks.org/merge-sort/','https://www.geeksforgeeks.org/quick-sort/','https://www.geeksforgeeks.org/breadth-first-search-or-bfs-for-a-graph/','https://www.geeksforgeeks.org/depth-first-search-or-dfs-for-a-graph/','https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/','https://www.geeksforgeeks.org/longest-common-subsequence-dp-4/','https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/','https://www.geeksforgeeks.org/largest-sum-contiguous-subarray/','https://www.geeksforgeeks.org/heap-sort/'];
 const TOP=[
-['Binary Search','Searching','Binary search finds a target in a sorted array by repeatedly halving the search range. Compare the middle element with the target; if it is smaller, search the right half, otherwise the left half.','int binarySearch(int a[], int n, int x) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == x) return mid;\n        if (a[mid] < x) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}','O(log n)','O(1)'],
-['Kadane\u2019s Algorithm','Arrays','Kadane\u2019s algorithm finds the maximum sum of a contiguous subarray in one pass. Keep a running sum; whenever it drops below zero, start again from the next element.','int maxSubArray(vector<int>& a) {\n    int best = a[0], cur = 0;\n    for (int x : a) {\n        cur = max(x, cur + x);\n        best = max(best, cur);\n    }\n    return best;\n}','O(n)','O(1)'],
-['Merge Sort','Sorting','Merge sort divides the array into two halves, sorts each half recursively, then merges the two sorted halves. It is stable and always runs in O(n log n).','void mergeSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int m = l + (r - l) / 2;\n    mergeSort(a, l, m);\n    mergeSort(a, m + 1, r);\n    merge(a, l, m, r);   // combine two sorted halves\n}','O(n log n)','O(n)'],
-['Breadth First Search (BFS)','Graphs','BFS explores a graph level by level from a source vertex using a queue. It gives the shortest path in an unweighted graph.','void bfs(int s, vector<vector<int>>& adj) {\n    vector<bool> seen(adj.size());\n    queue<int> q; q.push(s); seen[s] = true;\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        for (int v : adj[u])\n            if (!seen[v]) { seen[v] = true; q.push(v); }\n    }\n}','O(V + E)','O(V)'],
-['0/1 Knapsack','Dynamic Programming','Given weights and values of n items, pick items to maximise value without exceeding capacity W. dp[w] holds the best value achievable with capacity w; iterate capacity backwards so each item is used once.','int knapsack(int W, vector<int>& wt, vector<int>& val) {\n    vector<int> dp(W + 1, 0);\n    for (int i = 0; i < wt.size(); i++)\n        for (int w = W; w >= wt[i]; w--)\n            dp[w] = max(dp[w], val[i] + dp[w - wt[i]]);\n    return dp[W];\n}','O(n \u00d7 W)','O(W)'],
-['Longest Common Subsequence','Dynamic Programming','LCS finds the longest sequence that appears in both strings in the same order, not necessarily contiguous. dp[i][j] is the LCS length of the first i and j characters.','int lcs(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                       : max(dp[i-1][j], dp[i][j-1]);\n    return dp[n][m];\n}','O(n \u00d7 m)','O(n \u00d7 m)']];
+{t:'Binary Search',c:'Searching',time:'O(log n)',space:'O(1)',
+ intro:'Binary search finds a target in a sorted array by repeatedly halving the search range. Instead of checking every element, it compares the target with the middle element and throws away the half that cannot contain it.',
+ idea:'Keep two pointers, lo and hi, around the part of the array that might still hold the answer. Look at the middle. If it is the target you are done; if it is smaller, the answer must be to the right; otherwise it must be to the left. Each step halves the range, so even a million elements need only about twenty comparisons.',
+ steps:['Set lo = 0 and hi = n − 1.','While lo ≤ hi, compute mid = lo + (hi − lo) / 2 to avoid overflow.','If a[mid] equals the target, return mid.','If a[mid] is smaller, move lo to mid + 1; otherwise move hi to mid − 1.','If the loop ends, the target is not present: return −1.'],
+ cpp:'int binarySearch(vector<int>& a, int x) {\n    int lo = 0, hi = a.size() - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == x) return mid;\n        if (a[mid] < x) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}',
+ py:'def binary_search(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == x:\n            return mid\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1',
+ ex:'Search for 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]. mid = 4 (16) is smaller, so lo = 5. mid = 7 (56) is larger, so hi = 6. mid = 5 (23) matches: found at index 5 in three steps.',
+ bad:['Writing (lo + hi) / 2 in languages where the sum can overflow.','Using lo < hi with hi = mid − 1, which skips the last candidate.','Forgetting that the array must be sorted first.'],
+ probs:['First Bad Version','Search Insert Position','Find Peak Element','Search in Rotated Sorted Array','Koko Eating Bananas']},
+{t:'Kadane’s Algorithm',c:'Arrays',time:'O(n)',space:'O(1)',
+ intro:'Kadane’s algorithm finds the maximum sum of a contiguous subarray in a single pass. It is a classic example of dynamic programming reduced to two running variables.',
+ idea:'At every index you decide: extend the best subarray ending at the previous index, or start fresh here. If the running sum has become negative it can only hurt what follows, so you drop it. Track the best value seen at any point.',
+ steps:['Start with cur = 0 and best = the first element.','For each element x, set cur = max(x, cur + x).','Update best = max(best, cur).','After the loop, best holds the answer.'],
+ cpp:'int maxSubArray(vector<int>& a) {\n    int best = a[0], cur = 0;\n    for (int x : a) {\n        cur = max(x, cur + x);\n        best = max(best, cur);\n    }\n    return best;\n}',
+ py:'def max_subarray(a):\n    best, cur = a[0], 0\n    for x in a:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best',
+ ex:'For [−2, 1, −3, 4, −1, 2, 1, −5, 4] the running sums reset at 4 and grow to 4 − 1 + 2 + 1 = 6, which is the answer for the subarray [4, −1, 2, 1].',
+ bad:['Starting best at 0, which fails when every number is negative.','Resetting cur to 0 instead of to x.','Confusing subarray (contiguous) with subsequence.'],
+ probs:['Maximum Subarray','Maximum Product Subarray','Best Time to Buy and Sell Stock','Maximum Sum Circular Subarray','Longest Turbulent Subarray']},
+{t:'Merge Sort',c:'Sorting',time:'O(n log n)',space:'O(n)',
+ intro:'Merge sort is a divide-and-conquer algorithm: split the array in half, sort each half recursively, then merge the two sorted halves. It is stable and always runs in O(n log n), whatever the input.',
+ idea:'Sorting one element is trivial, and merging two sorted lists takes linear time by repeatedly taking the smaller head. Splitting log n times and merging n elements at each level gives n log n overall.',
+ steps:['If the range has one element, it is already sorted.','Find the middle and recursively sort the left and right halves.','Merge: walk both halves with two pointers, copying the smaller element each time.','Copy any leftovers from either half.'],
+ cpp:'void mergeSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int m = l + (r - l) / 2;\n    mergeSort(a, l, m);\n    mergeSort(a, m + 1, r);\n    vector<int> t;\n    int i = l, j = m + 1;\n    while (i <= m && j <= r) t.push_back(a[i] <= a[j] ? a[i++] : a[j++]);\n    while (i <= m) t.push_back(a[i++]);\n    while (j <= r) t.push_back(a[j++]);\n    copy(t.begin(), t.end(), a.begin() + l);\n}',
+ py:'def merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    left, right = merge_sort(a[:mid]), merge_sort(a[mid:])\n    out, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]',
+ ex:'[38, 27, 43, 3] splits into [38, 27] and [43, 3], which sort to [27, 38] and [3, 43]. Merging takes 3, 27, 38, 43.',
+ bad:['Using < instead of <= in the merge, which breaks stability.','Allocating a new buffer at every level in tight loops.','Off-by-one errors in the middle index.'],
+ probs:['Sort an Array','Merge Sorted Array','Sort List','Count of Smaller Numbers After Self','Reverse Pairs']},
+{t:'Breadth First Search',c:'Graphs',time:'O(V + E)',space:'O(V)',
+ intro:'Breadth first search explores a graph level by level from a starting vertex, using a queue. In an unweighted graph it finds the shortest path, measured in edges, to every reachable vertex.',
+ idea:'Visit the start, then all its neighbours, then their unvisited neighbours, and so on. The queue guarantees that vertices are processed in order of distance. Marking a vertex as seen when it is enqueued prevents it from being added twice.',
+ steps:['Push the source into a queue and mark it seen.','Pop a vertex u from the front.','For each neighbour v of u that is not seen, mark it, record its distance, and push it.','Repeat until the queue is empty.'],
+ cpp:'vector<int> bfs(int s, vector<vector<int>>& adj) {\n    vector<int> dist(adj.size(), -1);\n    queue<int> q;\n    q.push(s); dist[s] = 0;\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        for (int v : adj[u])\n            if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }\n    }\n    return dist;\n}',
+ py:'from collections import deque\n\ndef bfs(s, adj):\n    dist = [-1] * len(adj)\n    dist[s] = 0\n    q = deque([s])\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                q.append(v)\n    return dist',
+ ex:'On a grid, BFS from the top-left corner spreads out in diamond-shaped rings; the ring number of each cell is its shortest distance from the start.',
+ bad:['Marking visited when popping instead of when pushing, which duplicates work.','Using BFS for weighted shortest paths (use Dijkstra instead).','Forgetting disconnected components.'],
+ probs:['Number of Islands','Rotting Oranges','Word Ladder','Shortest Path in Binary Matrix','Open the Lock']},
+{t:'0/1 Knapsack',c:'Dynamic Programming',time:'O(n × W)',space:'O(W)',
+ intro:'Given items with weights and values and a bag of capacity W, choose items to maximise total value without exceeding the capacity. Each item can be taken at most once.',
+ idea:'dp[w] is the best value achievable with capacity w using the items seen so far. For each item, either skip it or take it and add its value to the best answer for the remaining capacity. Looping capacity from high to low makes sure each item is used only once.',
+ steps:['Create dp of size W + 1 filled with 0.','For each item (wt, val):','  for w from W down to wt, set dp[w] = max(dp[w], val + dp[w − wt]).','dp[W] is the answer.'],
+ cpp:'int knapsack(int W, vector<int>& wt, vector<int>& val) {\n    vector<int> dp(W + 1, 0);\n    for (int i = 0; i < wt.size(); i++)\n        for (int w = W; w >= wt[i]; w--)\n            dp[w] = max(dp[w], val[i] + dp[w - wt[i]]);\n    return dp[W];\n}',
+ py:'def knapsack(W, wt, val):\n    dp = [0] * (W + 1)\n    for i in range(len(wt)):\n        for w in range(W, wt[i] - 1, -1):\n            dp[w] = max(dp[w], val[i] + dp[w - wt[i]])\n    return dp[W]',
+ ex:'Weights [1, 3, 4, 5], values [1, 4, 5, 7], capacity 7: the best choice is items 2 and 3 (weights 3 + 4) for value 9.',
+ bad:['Looping capacity upwards, which turns it into unbounded knapsack.','Using a 2D table when 1D is enough.','Mixing up the order of the loops.'],
+ probs:['Partition Equal Subset Sum','Target Sum','Last Stone Weight II','Ones and Zeroes','Coin Change II']},
+{t:'Longest Common Subsequence',c:'Dynamic Programming',time:'O(n × m)',space:'O(n × m)',
+ intro:'The longest common subsequence of two strings is the longest sequence of characters that appears in both in the same order, not necessarily next to each other. It is the basis of diff tools and DNA alignment.',
+ idea:'dp[i][j] is the LCS length of the first i characters of a and the first j of b. If the last characters match, extend dp[i−1][j−1]; otherwise take the better of dropping one character from either string.',
+ steps:['Build a table of size (n + 1) × (m + 1) filled with 0.','For i from 1 to n and j from 1 to m:','  if a[i−1] == b[j−1], dp[i][j] = dp[i−1][j−1] + 1;','  else dp[i][j] = max(dp[i−1][j], dp[i][j−1]).','dp[n][m] is the answer.'],
+ cpp:'int lcs(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                       : max(dp[i-1][j], dp[i][j-1]);\n    return dp[n][m];\n}',
+ py:'def lcs(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i-1] == b[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n            else:\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n    return dp[n][m]',
+ ex:'For "ABCBDAB" and "BDCABA" the LCS has length 4, for example "BCBA".',
+ bad:['Confusing subsequence with substring.','Indexing the strings with i and j instead of i − 1 and j − 1.','Allocating the table one row or column too small.'],
+ probs:['Longest Common Subsequence','Edit Distance','Delete Operation for Two Strings','Shortest Common Supersequence','Uncrossed Lines']}];
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const CATS=['Arrays','Searching','Sorting','Graphs','Dynamic Programming'];
+let cvI=0;
+function cvViews(){const t=days[key(today0())]||0;return 1200+total()%997+t}
+function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
+  $('cvNav').innerHTML='<b>DSA Notes</b>'+CATS.map(c=>'<a href="#" data-cat="'+c+'"'+(c===t.c?' class="on"':'')+'>'+c+'</a>').join('');
+  const rel=TOP.map((x,j)=>j===cvI?'':'<a href="#" data-i="'+j+'">'+x.t+'</a>').join('');
+  $('cvA').innerHTML='<p class="crumb">'+t.c+' › '+t.t+'</p><h1>'+t.t+'</h1><p class="meta">'+t.c+' · Practice notes · <span id="cvViews">'+cvViews().toLocaleString('en-IN')+'</span> views</p>'
+   +'<p>'+t.intro+'</p><h2>Intuition</h2><p>'+t.idea+'</p><h2>Algorithm</h2><ol>'+t.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
+   +'<h2>Example</h2><p>'+esc(t.ex)+'</p><h2>Implementation in C++</h2><pre><code>'+esc(t.cpp)+'</code></pre><h2>Implementation in Python</h2><pre><code>'+esc(t.py)+'</code></pre>'
+   +'<h2>Complexity</h2><table><tr><th>Time</th><td>'+t.time+'</td></tr><tr><th>Space</th><td>'+t.space+'</td></tr></table>'
+   +'<h2>Common mistakes</h2><ul>'+t.bad.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'
+   +'<h2>Practice problems</h2><ul class="probs">'+t.probs.map(p=>'<li><a href="#">'+p+'</a></li>').join('')+'</ul>'
+   +'<h2>Related topics</h2><p class="rel">'+rel+'</p>'
+   +'<p class="nxt"><a href="#" data-i="'+(cvI+1)+'">Next: '+TOP[(cvI+1)%TOP.length].t+' →</a></p>';
+  $('cover').scrollTop=0}
 function cover(){
   if($('cover').classList.contains('on'))return;
-  const t=TOP[Math.floor(Math.random()*TOP.length)];
-  $('cvA').innerHTML='<h1>'+t[0]+'</h1><p class="meta">'+t[1]+' · Practice notes</p><p>'+t[2]+'</p><h2>Implementation</h2><pre><code>'+esc(t[3])+'</code></pre><h2>Complexity</h2><table><tr><th>Time</th><td>'+t[4]+'</td></tr><tr><th>Space</th><td>'+t[5]+'</td></tr></table>';
+  renderCover(Math.floor(Math.random()*TOP.length));
   $('cover').classList.add('on');$('cover').scrollTop=0;try{getSelection().removeAllRanges()}catch(e){}
   requestAnimationFrame(()=>{$('cover').scrollTop=0});setTimeout(()=>{$('cover').scrollTop=0},60);
 }
-const uncover=()=>{$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
+const uncover=()=>{clearTimeout(addT);addT=null;$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
 const covered=()=>$('cover').classList.contains('on');
 const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,input,select,label,.sheet,.gd');
-// desktop: double-click hides the book, triple-click on the notes brings it back
-addEventListener('dblclick',e=>{if(covered()||skip(e))return;e.preventDefault();cover()});
-let clk=[];addEventListener('click',e=>{if(!covered()){clk=[];return}const n=Date.now();clk=clk.filter(x=>n-x<900);clk.push(n);if(e.detail>=3||clk.length>=3){e.preventDefault();clk=[];uncover()}});
-// phone: double-tap hides, triple-tap on the notes brings it back
-let taps=[];addEventListener('touchend',e=>{if(skip(e)){taps=[];return}const n=Date.now();taps=taps.filter(x=>n-x<650);taps.push(n);
-  if(!covered()&&taps.length>=2&&n-taps[taps.length-2]<320){e.preventDefault();taps=[];cover()}
-  else if(covered()&&taps.length>=3){e.preventDefault();taps=[];uncover()}},{passive:false});
+// on the notes: links switch topic; double-click adds 1 Navkar (after a short pause, so a triple-click can cancel it)
+let addT=null,lastTouch=0;
+function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}const v=$('cvViews');if(v)v.textContent=cvViews().toLocaleString('en-IN')}
+function queueAdd(){clearTimeout(addT);addT=setTimeout(addOne,380)}
+$('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
+  if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
+// desktop
+addEventListener('dblclick',e=>{if(Date.now()-lastTouch<700)return;if(covered()){e.preventDefault();queueAdd();return}if(skip(e))return;e.preventDefault();cover()});
+addEventListener('click',e=>{if(covered()&&e.detail>=3){e.preventDefault();uncover()}});
+// phone
+let taps=[];addEventListener('touchend',e=>{lastTouch=Date.now();if(skip(e)){taps=[];return}const n=Date.now();if(taps.length&&n-taps[taps.length-1]>330)taps=[];taps.push(n);
+  if(!covered()){if(taps.length>=2){e.preventDefault();taps=[];cover()}return}
+  if(taps.length>=3){e.preventDefault();taps=[];uncover();return}
+  if(taps.length===2){e.preventDefault();queueAdd()}},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cover').classList.contains('on'))$('cover').classList.remove('on')});
 
 // go to any page
