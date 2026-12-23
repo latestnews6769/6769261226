@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798013498';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798013599';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -538,7 +538,8 @@ function cover(){
   if($('cover').classList.contains('on'))return;
   const t=TOP[Math.floor(Math.random()*TOP.length)];
   $('cvA').innerHTML='<h1>'+t[0]+'</h1><p class="meta">'+t[1]+' · Practice notes</p><p>'+t[2]+'</p><h2>Implementation</h2><pre><code>'+esc(t[3])+'</code></pre><h2>Complexity</h2><table><tr><th>Time</th><td>'+t[4]+'</td></tr><tr><th>Space</th><td>'+t[5]+'</td></tr></table>';
-  $('cover').classList.add('on');$('cover').scrollTop=0;
+  $('cover').classList.add('on');$('cover').scrollTop=0;try{getSelection().removeAllRanges()}catch(e){}
+  requestAnimationFrame(()=>{$('cover').scrollTop=0});setTimeout(()=>{$('cover').scrollTop=0},60);
 }
 const uncover=()=>{$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
 const covered=()=>$('cover').classList.contains('on');
