@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798023151';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798023345';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -174,7 +174,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 <div class="gr"><label>खंड (volume)<select id="gv"></select></label><label>पृष्ठ (page)<input id="gp" type="number" inputmode="numeric" min="1"></label></div>
 <p id="gnote"></p>
 <div class="gb"><button class="go">Go</button><button type="button" id="gcur">My current page</button><button type="button" id="gx">Close</button></div></form></div>
-<div class="hint" id="hint">Tick the box after each Navkar,<br>or पूर्ण for all 9. Then swipe right or tap ›.</div>
+<div class="hint" id="hint">Tick the box after each Navkar,<br>or पूर्ण for all 9. Then swipe to the next page.</div>
 
 <style>
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:5;overflow-y:auto;transform:translateY(100%);transition:transform .25s;font-family:Inter,"Tiro Devanagari Hindi",sans-serif}
@@ -697,15 +697,23 @@ $('csvBtn').addEventListener('click',()=>{const ks=Object.keys(days).filter(isKe
 document.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>{const p=b.closest('#cover')||$('page'),y=b.dataset.sc==='top'?0:p.scrollHeight;try{p.scrollTo({top:y,behavior:'smooth'})}catch(e){p.scrollTop=y}}));
 $('hdt').addEventListener('click',()=>{const o=document.documentElement.classList.toggle('hdopen');$('hdt').setAttribute('aria-expanded',o);$('hdt').setAttribute('aria-label',o?'Hide details':'Show details')});
 
-// swipe to turn pages: swipe right = next page, swipe left = previous page
-let sx=0,sy=0,st=0,swiped=false;
-addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();swiped=false},{passive:true});
-addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>12||Math.abs(t.clientY-sy)>12)swiped=true},{passive:true});
-addEventListener('touchend',e=>{if(!swiped)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(covered()||$('sheet').classList.contains('on')||!$('gdlg').hidden)return;
-  if(Date.now()-st>700||Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6)return;
-  const b=document.querySelector('[data-go="'+(dx>0?1:-1)+'"]');
-  if(b&&!b.disabled)b.click();else{const p=$('page');p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')}},{passive:true});
+// swipe to turn pages like a reading app: drag right-to-left = next page, left-to-right = previous page
+let sx=0,sy=0,st=0,swiped=false,horiz=null;
+const canSwipe=()=>!covered()&&!$('sheet').classList.contains('on')&&$('gdlg').hidden;
+addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();swiped=false;horiz=null},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>12||Math.abs(dy)>12)swiped=true;
+  if(horiz===null&&(Math.abs(dx)>12||Math.abs(dy)>12))horiz=Math.abs(dx)>Math.abs(dy)*1.2;
+  if(horiz&&canSwipe()){const tx=$('text');tx.style.transition='none';tx.style.transform='translateX('+dx+'px)';tx.style.opacity=String(Math.max(.35,1-Math.abs(dx)/700))}},{passive:true});
+addEventListener('touchend',e=>{if(!swiped)return;const tx=$('text'),t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  const reset=()=>{tx.style.transition='transform .2s,opacity .2s';tx.style.transform='';tx.style.opacity='';setTimeout(()=>{tx.style.transition=''},220)};
+  if(!horiz||!canSwipe()){reset();return}
+  const fast=Date.now()-st<350&&Math.abs(dx)>40;
+  if(!(Math.abs(dx)>80||fast)||Math.abs(dy)>Math.abs(dx)*0.8){reset();return}
+  const b=document.querySelector('[data-go="'+(dx<0?1:-1)+'"]');
+  if(b&&!b.disabled){tx.style.transition='transform .15s,opacity .15s';tx.style.transform='translateX('+(dx<0?-60:60)+'px)';tx.style.opacity='0';
+    setTimeout(()=>{tx.style.transition='none';tx.style.transform='translateX('+(dx<0?40:-40)+'px)';b.click();
+      setTimeout(()=>{tx.style.transition='transform .2s,opacity .2s';tx.style.transform='';tx.style.opacity='';setTimeout(()=>{tx.style.transition=''},220)},150)},150)}
+  else{reset();const p=$('page');p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')}},{passive:true});
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
