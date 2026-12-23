@@ -52,7 +52,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798012781';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798012886';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -532,17 +532,22 @@ const TOP=[
 ['Longest Common Subsequence','Dynamic Programming','LCS finds the longest sequence that appears in both strings in the same order, not necessarily contiguous. dp[i][j] is the LCS length of the first i and j characters.','int lcs(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                       : max(dp[i-1][j], dp[i][j-1]);\n    return dp[n][m];\n}','O(n \u00d7 m)','O(n \u00d7 m)']];
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function cover(){
-  if($('cover').classList.contains('on')){$('cover').classList.remove('on');return}
+  if($('cover').classList.contains('on'))return;
   const t=TOP[Math.floor(Math.random()*TOP.length)];
   $('cvA').innerHTML='<h1>'+t[0]+'</h1><p class="meta">'+t[1]+' · Practice notes</p><p>'+t[2]+'</p><h2>Implementation</h2><pre><code>'+esc(t[3])+'</code></pre><h2>Complexity</h2><table><tr><th>Time</th><td>'+t[4]+'</td></tr><tr><th>Space</th><td>'+t[5]+'</td></tr></table>';
   $('cover').classList.add('on');$('cover').scrollTop=0;
-  try{location.href=GFG[Math.floor(Math.random()*GFG.length)]}catch(e){}
 }
-const skip=e=>!$('cover').classList.contains('on')&&e.target.closest&&e.target.closest('button,.tick,.mk,input,select,label,.sheet,.gd');
-addEventListener('dblclick',e=>{if(skip(e))return;e.preventDefault();cover()});
-let lastTap=0;addEventListener('touchend',e=>{if(skip(e)){lastTap=0;return}const n=Date.now();if(n-lastTap<320){e.preventDefault();lastTap=0;cover()}else lastTap=n},{passive:false});
+const uncover=()=>{$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
+const covered=()=>$('cover').classList.contains('on');
+const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,input,select,label,.sheet,.gd');
+// desktop: double-click hides the book, triple-click on the notes brings it back
+addEventListener('dblclick',e=>{if(covered()||skip(e))return;e.preventDefault();cover()});
+addEventListener('click',e=>{if(covered()&&e.detail>=3){e.preventDefault();uncover()}});
+// phone: double-tap hides, triple-tap on the notes brings it back
+let taps=[];addEventListener('touchend',e=>{if(skip(e)){taps=[];return}const n=Date.now();taps=taps.filter(x=>n-x<650);taps.push(n);
+  if(!covered()&&taps.length>=2&&n-taps[taps.length-2]<320){e.preventDefault();taps=[];cover()}
+  else if(covered()&&taps.length>=3){e.preventDefault();taps=[];uncover()}},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cover').classList.contains('on'))$('cover').classList.remove('on')});
-addEventListener('pageshow',()=>{$('cover').classList.remove('on')});
 
 // go to any page
 {const C=()=>loc(Math.min(curPage(total()),PAGES));
