@@ -54,7 +54,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798024957';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798025202';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -89,6 +89,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .v2{font-size:calc(var(--fs,22px)*.82);line-height:1.75;margin:.6em 0 0;color:var(--acc)}
 .vn{display:block;margin-top:.5em;font-size:calc(var(--fs,22px)*.78);color:var(--mute)}
 .blk.row2{display:grid;grid-template-columns:clamp(52px,14vw,72px) minmax(0,1fr);align-items:stretch;gap:4px}
+.blk .mt{cursor:pointer}
 .blk.row2 .mt{padding-right:clamp(0px,4vw,52px)}
 :root[data-side=right] .blk.row2{grid-template-columns:minmax(0,1fr) clamp(52px,14vw,72px)}
 :root[data-side=right] .blk.row2 .mkc{order:2}
@@ -178,7 +179,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 <div class="gr"><label>खंड (volume)<select id="gv"></select></label><label>पृष्ठ (page)<input id="gp" type="number" inputmode="numeric" min="1"></label></div>
 <p id="gnote"></p>
 <div class="gb"><button class="go">Go</button><button type="button" id="gcur">My current page</button><button type="button" id="gx">Close</button></div></form></div>
-<div class="hint" id="hint">Tick the box after each Navkar,<br>or पूर्ण for all 9. Then swipe to the next page.</div>
+<div class="hint" id="hint">Tap a Navkar (or its box) when done,<br>or पूर्ण for all 9. Then swipe to the next page.</div>
 
 <style>
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:5;overflow-y:auto;transform:translateY(100%);transition:transform .25s;font-family:Inter,"Tiro Devanagari Hindi",sans-serif}
@@ -623,6 +624,7 @@ function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
    +'<p class="nxt"><a href="#" data-i="'+(cvI+1)+'">Next: '+TOP[(cvI+1)%TOP.length].t+' →</a></p>';
   $('cover').scrollTop=0}
 function cover(){
+  clearTimeout(tickT);tickT=null;
   if($('cover').classList.contains('on'))return;
   renderCover(Math.floor(Math.random()*TOP.length));
   $('cover').classList.add('on');$('cover').scrollTop=0;try{getSelection().removeAllRanges()}catch(e){}
@@ -725,6 +727,13 @@ function setHid(on){document.documentElement.classList.toggle('hid',on);if(on)do
 try{localStorage.removeItem('navkar-hid')}catch(e){}
 $('text').addEventListener('click',e=>{if(e.target.closest('.hx')){e.preventDefault();e.stopPropagation();cover()}});
 let hseq=0,hlast=0;addEventListener('click',e=>{if(!isHid())return;const n=Date.now();hseq=n-hlast<450?hseq+1:1;hlast=n;if(hseq>=5){hseq=0;setHid(false)}},true);
+
+// single tap/click on a Navkar's text ticks its box (waits a moment so a double-click can open the notes instead)
+let tickT=null;
+$('text').addEventListener('click',e=>{if(covered())return;const mt=e.target.closest('.blk .mt');if(!mt)return;
+  if(e.detail>1){clearTimeout(tickT);tickT=null;return}
+  const c=mt.parentNode.querySelector('.mc');if(!c||c.checked||c.disabled)return;
+  clearTimeout(tickT);tickT=setTimeout(()=>{tickT=null;if(covered()||c.checked||c.disabled||!c.isConnected)return;c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))},300)});
 applyView();loadLocal();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
