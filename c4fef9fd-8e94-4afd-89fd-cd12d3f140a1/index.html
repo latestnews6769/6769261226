@@ -359,9 +359,9 @@ function drawPage(dir){
   if(p>PAGES)html='<div class="title" style="padding-top:16vh">'+ORN+'<h1>॥ इति ॥</h1><p>दस लाख णमोकार पूर्ण</p><p>अनुमोदना</p></div>';
   else{
     s=L.s;e=L.e;done=t>=e;isCur=p===cur;
-    const canUndo=done&&t===e&&(days[key(today0())]||0)>=e-s+1;
+    const canUndo=done&&t===e;
     const today=days[key(today0())]||0,edit=t>=s-1&&t<=e;
-    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?(i===t&&today>=1):true);body+='<div class="blk row2"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><div class="mt">'+MANTRA+'</div></div>'}
+    let body='';for(let i=s;i<=e;i++){const on=i<=t,ok=edit&&(on?i===t:true);body+='<div class="blk row2"><label class="mk"><input type="checkbox" class="mc" data-n="'+i+'"'+(on?' checked':'')+(ok?'':' disabled')+' aria-label="Navkar '+(i-L.base)+'"><span>'+dev(i-L.base)+'</span></label><div class="mt">'+MANTRA+'</div></div>'}
     const head=L.p===1?'<div class="title" style="padding:10px 0 6px">'+ORN+'<h1>णमोकार ग्रंथ</h1><p>खंड '+dev(L.v)+'</p></div>':'';
     const topOn=done||(isCur&&viewPref.started===p);
     html=head+body
@@ -394,7 +394,7 @@ function wire(p,s,e,isCur,done){
   });
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=Number(b.dataset.go);if(g===0){vp=null;drawPage(1)}else{vp=pShown+g;drawPage(g)}}));
-function turn(n,still){const k=key(today0()),old=days[k]||0,v=Math.max(0,old+n);if(v===old)return;days[k]=v;touch(k);const y=$('page').scrollTop;drawPage(still?0:n);if(still)$('page').scrollTop=y;if(!viewPref.hinted){viewPref.hinted=true;saveView();$('hint').classList.add('gone')}if($('sheet').classList.contains('on'))stats()}
+function turn(n,still){const k=key(today0());if(n<0){let r=-n;const ks=[k,...Object.keys(days).filter(x=>x!==k&&days[x]>0).sort().reverse()];for(const x of ks){if(!r)break;const c=days[x]||0,d=Math.min(c,r);if(d){days[x]=c-d;r-=d;touch(x)}}if(r===-n)return}else{const old=days[k]||0;days[k]=old+n;touch(k)}const y=$('page').scrollTop;drawPage(still?0:n);if(still)$('page').scrollTop=y;if(!viewPref.hinted){viewPref.hinted=true;saveView();$('hint').classList.add('gone')}if($('sheet').classList.contains('on'))stats()}
 function setDay(k,v){const old=days[k]||0;v=Math.max(0,Math.floor(v)||0);if(v===old)return;days[k]=v;touch(k);drawPage(0);stats()}
 
 function stats(){
