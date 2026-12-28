@@ -26,27 +26,30 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 const CFG='gs-sync',REPO_DEF='latestnews6769/6769261226-d',FILE='navkar.json';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'null')}catch(e){return null}};
 try{const m=location.hash.match(/^#sync=([A-Za-z0-9_\-]+)$/);if(m){const t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));if(/^[\w]{20,}$/.test(t))localStorage.setItem(CFG,JSON.stringify({token:t,repo:REPO_DEF}));history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
-const st={data:{},sha:null,subs:{},ops:[],timer:null,busy:false,status:'',ok:false};
+const OPS='navkar-ops-v1',keep=()=>{try{localStorage.setItem(OPS,JSON.stringify(st.ops))}catch(e){}};let waiting=[];try{waiting=JSON.parse(localStorage.getItem(OPS)||'[]');if(!Array.isArray(waiting))waiting=[]}catch(e){}
+const st={ready:false,data:{},sha:null,subs:{},ops:waiting,timer:null,busy:false,status:'',ok:false};
 const enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const say=(t,ok)=>{st.status=t;st.ok=!!ok;document.dispatchEvent(new CustomEvent('gs-sync',{detail:{t,ok}}))};
 const api=(c,method,body)=>fetch('https://api.github.com/repos/'+(c.repo||REPO_DEF)+'/contents/'+FILE,{method:method||'GET',cache:'no-store',headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
 async function pull(c){const r=await api(c);if(r.status===404){st.sha=null;return {}}
  if(!r.ok)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status);const j=await r.json();st.sha=j.sha;let d={};try{d=JSON.parse(dec(j.content))}catch(e){}return d&&typeof d==='object'?d:{}}
-const applyOps=(d,ops)=>{ops.forEach(o=>{d[o.col]=d[o.col]||{};if(o.del)delete d[o.col][o.id];else d[o.col][o.id]=o.v});return d};
-const emit=(only)=>Object.keys(st.subs).forEach(col=>{const m=st.data[col]||{};const docs=Object.keys(m).map(id=>({id,data:()=>m[id]}));st.subs[col].forEach(f=>{try{f({metadata:{fromCache:false,hasPendingWrites:false},docs})}catch(e){}})});
-async function sync(){const c=cfg();if(!c||!c.token||st.busy)return;st.busy=true;
- try{for(let n=0;n<4;n++){const d=await pull(c);const ops=st.ops.splice(0);applyOps(d,ops);
+/* o.d = how much this device added to the count since it last matched the file; o.n = id, so a repeat is never added twice */
+const applyOps=(d,ops)=>{const seen=Array.isArray(d.__ops)?d.__ops:[];ops.forEach(o=>{if(seen.includes(o.n))return;d[o.col]=d[o.col]||{};if(o.del)delete d[o.col][o.id];else{const v=Object.assign({},o.v),was=d[o.col][o.id];if(typeof o.d==='number')v.count=Math.max(0,(was&&Number(was.count)||0)+o.d);d[o.col][o.id]=v}seen.push(o.n)});d.__ops=seen.slice(-200);return d};
+const emit=(only)=>st.ready&&!st.ops.length&&Object.keys(st.subs).forEach(col=>{const m=st.data[col]||{};const docs=Object.keys(m).map(id=>({id,data:()=>m[id]}));st.subs[col].forEach(f=>{try{f({metadata:{fromCache:false,hasPendingWrites:false},docs})}catch(e){}})});
+async function sync(){const c=cfg();if(!c||!c.token||st.busy)return;st.busy=true;let bad=false;
+ try{for(let n=0;n<4;n++){const d=await pull(c);const ops=st.ops.slice();st.ready=true;
    if(!ops.length){st.data=d;break}
+   applyOps(d,ops);
    const body={message:'notes',content:enc(JSON.stringify(d)),...(st.sha?{sha:st.sha}:{})};const r=await api(c,'PUT',body);
-   if(r.ok){const j=await r.json();st.sha=j.content&&j.content.sha;st.data=d;break}
-   st.ops.unshift(...ops);if(r.status!==409&&r.status!==422)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status)}
+   if(r.ok){const j=await r.json();st.sha=j.content&&j.content.sha;st.data=d;st.ops=st.ops.filter(o=>!ops.includes(o));keep();break}
+   if(r.status!==409&&r.status!==422)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status)}
   if(!st.ops.length)emit();say('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),true)}
- catch(e){say('Not synced: '+e.message,false)}finally{st.busy=false;if(st.ops.length)queue()}}
-const queue=()=>{clearTimeout(st.timer);st.timer=setTimeout(sync,1500)};
-const db={collection:col=>({doc:id=>({set:v=>{st.ops.push({col,id,v:JSON.parse(JSON.stringify(v))});st.data[col]=st.data[col]||{};st.data[col][id]=v;queue();return Promise.resolve()},
-  delete:()=>{st.ops.push({col,id,del:true});if(st.data[col])delete st.data[col][id];queue();return Promise.resolve()}}),
- onSnapshot:(f)=>{(st.subs[col]=st.subs[col]||[]).push(f);setTimeout(()=>{const m=st.data[col]||{};try{f({metadata:{fromCache:false,hasPendingWrites:false},docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))})}catch(e){}},0);return ()=>{}}})};
+ catch(e){bad=true;say('Not synced: '+e.message,false)}finally{st.busy=false;if(st.ops.length)queue(bad?15000:1500)}}
+const queue=ms=>{clearTimeout(st.timer);st.timer=setTimeout(sync,ms||1500)};const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const db={collection:col=>({doc:id=>({set:x=>{const v=JSON.parse(JSON.stringify(x)),o={n:nid(),col,id,v};if(typeof v._d==='number'){o.d=v._d;delete v._d}st.ops.push(o);keep();st.data[col]=st.data[col]||{};st.data[col][id]=v;queue();return Promise.resolve()},
+  delete:()=>{st.ops.push({n:nid(),col,id,del:true});keep();if(st.data[col])delete st.data[col][id];queue();return Promise.resolve()}}),
+ onSnapshot:(f)=>{(st.subs[col]=st.subs[col]||[]).push(f);setTimeout(()=>{if(!st.ready||st.ops.length)return;const m=st.data[col]||{};try{f({metadata:{fromCache:false,hasPendingWrites:false},docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))})}catch(e){}},0);return ()=>{}}})};
 const user={id:async()=>'me'};
 let first=null;
 window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null);if(k==='user')return Promise.resolve(user);if(k!=='db')return Promise.resolve(null);
@@ -226,7 +229,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .calc .cout span{display:block;font-size:13px;color:var(--mute)}
 .calc .cout b{display:block;font:400 clamp(24px,5vw,30px)/1.2 "Tiro Devanagari Hindi",serif;color:var(--acc);margin:2px 0}
 .calc .cout small{font-size:13px;color:var(--mute)}
-.fc{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 24px;align-items:center}
+.fc{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px;align-items:start}.fcr{grid-column:1/-1}
 @media(max-width:640px){.fc{grid-template-columns:minmax(0,1fr)}}
 .fch span{display:block;font-size:13px;color:var(--mute)}
 .fch b{display:block;font:400 clamp(26px,5.5vw,34px)/1.15 "Tiro Devanagari Hindi",serif;color:var(--acc);margin:4px 0}
@@ -333,6 +336,7 @@ details h4{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
     </div>
 
     <div class="card fc">
+      <div class="fch" id="fkBox"><span id="fkLab">Current khand</span><b id="fkDate">—</b><small id="fkSub">Start counting to see when this khand will finish.</small></div>
       <div class="fch"><span>Expected completion of 10 lakh</span><b id="fcDate">—</b><small id="fcSub">Start counting to see your completion date.</small></div>
       <div class="fcr" id="fcRows"></div>
     </div>
@@ -434,14 +438,14 @@ const MANTRA='<p class="v">णमो अरिहंताणं<br>णमो �
 const PER=9,PPC=12; // 9 Navkar a page, 12 pages a chapter = 108
 const ORN='<svg class="orn" viewBox="0 0 90 10" fill="none" stroke="currentColor"><path d="M0 5h36M54 5h36"/><circle cx="45" cy="5" r="3"/></svg>';
 
-let days={},meta={},settings={daily:MALA},col=null,loadT=null,flushT=null;const dirty=new Set(),chains={},recent={};
+let days={},meta={},settings={daily:MALA},col=null,loadT=null,flushT=null;const dirty=new Set(),chains={},base={};let live=false; // base = the count each day had when this device last matched the synced file
 const LS='navkar-jaap-v1',LV='navkar-view-v1';
 let viewPref={paper:'white',fs:22,hinted:false,side:'right'};
 try{Object.assign(viewPref,JSON.parse(localStorage.getItem(LV)||'{}'))}catch(e){}
 if(!viewPref.w1){viewPref.w1=1;if(viewPref.paper==='paper')viewPref.paper='white';try{localStorage.setItem(LV,JSON.stringify(viewPref))}catch(e){}}
 const saveView=()=>{try{localStorage.setItem(LV,JSON.stringify(viewPref))}catch(e){}};
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in o.days||{})if(isKey(k))days[k]=Math.max(0,Number(o.days[k])||0);for(const k in o.meta||{})if(isKey(k))meta[k]=cleanMeta(o.meta[k]);if(o.settings&&o.settings.daily)settings.daily=Number(o.settings.daily)||MALA}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,meta,settings}))}catch(e){}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in o.days||{})if(isKey(k))days[k]=Math.max(0,Number(o.days[k])||0);for(const k in o.meta||{})if(isKey(k))meta[k]=cleanMeta(o.meta[k]);for(const k in o.base||{})if(isKey(k))base[k]=Math.max(0,Number(o.base[k])||0);if(o.settings&&o.settings.daily)settings.daily=Number(o.settings.daily)||MALA}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,meta,settings,base}))}catch(e){}}
 function cleanMeta(o){const m={t:0,u:0,h:{},f:0,l:0,c:[],s:0};if(!o||typeof o!=='object')return m;m.s=Math.max(0,Math.round(Number(o.s)||0));m.t=Math.max(0,Number(o.t)||0);m.u=Math.max(0,Number(o.u)||0);m.f=Number(o.f)||0;m.l=Number(o.l)||0;
  if(o.h&&typeof o.h==='object')for(const k in o.h){const hr=Number(k);if(hr>=0&&hr<24&&Array.isArray(o.h[k]))m.h[hr]=[Math.max(0,Number(o.h[k][0])||0),Math.max(0,Number(o.h[k][1])||0)]}
  if(Array.isArray(o.c))m.c=o.c.filter(Array.isArray).slice(-50).map(x=>[Number(x[0])||0,Number(x[1])||0,Number(x[2])||0]);return m}
@@ -449,10 +453,10 @@ function fdur(x){x=Math.round(x||0);if(x<60)return x?'<1 min':'—';const h=Math
 function mt(k){return meta[k]||(meta[k]=cleanMeta(null))}
 function note(k,ticks,undos){const m=mt(k),now=Date.now(),hr=new Date().getHours();const b=m.h[hr]||(m.h[hr]=[0,0]);b[0]+=ticks;b[1]+=undos;m.t+=ticks;m.u+=undos;if(ticks){if(!m.f)m.f=now;m.l=now}}
 function setStatus(s){$('status').textContent={saving:'Saving…',saved:'Synced to your private GitHub notes.',local:'Saved in this browser only. Open your sync setup link once on this browser to sync.',err:'Could not save just now; it will retry on your next page.',slow:'Your saved reading can’t be reached yet. Pages are kept here.'}[s]||s}
-function touch(k){saveLocal();if(col){dirty.add(k);recent[k]={v:days[k],at:Date.now()};setStatus('saving');clearTimeout(flushT);flushT=setTimeout(flush,900)}}
-function flush(){for(const k of[...dirty])chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k))}
-async function write(k){const ref=col.doc(k);const body=k==='settings'?{daily:settings.daily}:Object.assign({date:k,count:days[k]||0},JSON.parse(JSON.stringify(mt(k))));
-  for(let i=0;i<2;i++){try{await ref.set(body);recent[k]={v:body.count,at:Date.now()};dirty.delete(k);if(!dirty.size)setStatus('saved');return}catch(e){if(!(e&&e.code==='unavailable')||i)break;await new Promise(r=>setTimeout(r,700+Math.random()*900))}}setStatus('err')}
+function touch(k){saveLocal();if(col){dirty.add(k);setStatus('saving');clearTimeout(flushT);flushT=setTimeout(flush,900)}}
+function flush(){if(!live)return;for(const k of[...dirty])chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k))}
+async function write(k){const ref=col.doc(k);const body=k==='settings'?{daily:settings.daily}:Object.assign({date:k,count:days[k]||0,_d:(days[k]||0)-(base[k]||0)},JSON.parse(JSON.stringify(mt(k))));
+  for(let i=0;i<2;i++){try{const p=ref.set(body);dirty.delete(k);if(k!=='settings'){base[k]=body.count;saveLocal()}await p;if(!dirty.size)setStatus('saved');return}catch(e){if(!(e&&e.code==='unavailable')||i)break;await new Promise(r=>setTimeout(r,700+Math.random()*900))}}setStatus('err')}
 
 const total=()=>Object.values(days).reduce((a,b)=>a+(b>0?b:0),0);
 let shown=-1,vp=null,pShown=1;
@@ -542,7 +546,10 @@ function stats(){
    if(!rem){$('fcDate').textContent='Complete';$('fcSub').textContent='All 10,00,000 recited. Anumodana!'}
    else if(pace>0){const e=at(pace),n=Math.ceil(rem/pace);$('fcDate').textContent=full(e);$('fcSub').textContent='In '+dur(n)+' ('+fmt(n)+' days), at your pace of '+fmt(pace)+' a day ('+(pace/MALA).toFixed(1)+' malas). This updates as you count.'}
    else{$('fcDate').textContent='—';$('fcSub').textContent='Start counting to see your completion date.'}
-   const rows=[['At your last 7 days\u2019 pace ('+fmt(avg)+'/day)',at(avg)],['At your daily goal ('+fmt(g)+'/day)',at(g)],['At 2 malas a day (216)',at(216)],['At 10 malas a day (1,080)',at(1080)],['Current volume (\u0916\u0902\u0921 '+cv+') finishes',pace>0?addD(t0,Math.ceil((VOL-inV)/pace)):null]];
+   {const left=VOL-inV;$('fkBox').hidden=!rem;$('fkLab').textContent='Current khand: खंड '+dev(cv)+' of '+dev(NV);
+    if(pace>0){const n=Math.max(1,Math.ceil(left/pace));$('fkDate').textContent=full(addD(t0,Math.ceil(left/pace)));$('fkSub').textContent=fmt(left)+' left of '+fmt(VOL)+'. In '+dur(n)+(n>30?' ('+fmt(n)+' days)':'')+', at the same pace.'}
+    else{$('fkDate').textContent='—';$('fkSub').textContent='Start counting to see when this khand will finish.'}}
+   const rows=[['At your last 7 days\u2019 pace ('+fmt(avg)+'/day)',at(avg)],['At your daily goal ('+fmt(g)+'/day)',at(g)],['At 2 malas a day (216)',at(216)],['At 10 malas a day (1,080)',at(1080)]];
    $('fcRows').innerHTML=rows.map(([a,d])=>'<div><span>'+a+'</span><b>'+(d?full(d):'—')+'</b></div>').join('')}
   $('hHead').textContent=!rem?'10 lakh complete. Anumodana!':!tot?'Your jaap begins today':eta?'On pace to finish by '+M[eta.getMonth()]+' '+eta.getFullYear():'Keep going, one page at a time';
   $('hSub').textContent=!tot?'Finish your first page of 9 to see your progress here.':pace>0&&rem?'At about '+fmt(pace)+' a day ('+(pace/MALA).toFixed(1)+' malas). At '+fmt(g)+' a day it would take '+fmt(Math.ceil(rem/g))+' more days.':'Recite a little each day to see your expected finish date.';
@@ -830,16 +837,16 @@ applyView();loadLocal();drawPage(0);
   if(!window.claude||!claude.use){setStatus('local');return}
   const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u?await u.id():null;
   if(!db||!uid){setStatus('local');return}
-  col=db.collection('data/users/'+uid);loadT=setTimeout(()=>setStatus('slow'),10000);let first=true;
+  col=db.collection('data/users/'+uid);loadT=setTimeout(()=>setStatus('slow'),10000);
   col.onSnapshot(s=>{
     const fresh={};let sset=null;
     const fm={};for(const d of s.docs){const o=d.data()||{};if(d.id==='settings')sset=Number(o.daily)||null;else if(isKey(d.id)){fresh[d.id]=Math.max(0,Number(o.count)||0);fm[d.id]=cleanMeta(o)}}
-    if(!s.metadata.fromCache){clearTimeout(loadT);if(first){first=false;for(const k in days)if(!(k in fresh)&&days[k]>0){fresh[k]=days[k];dirty.add(k)}if(dirty.size)flush();else setStatus('saved')}}
-    for(const k of dirty)if(k in days)fresh[k]=days[k];
-    for(const k in recent){const r=recent[k];if(Date.now()-r.at<20000&&k in days&&fresh[k]!==r.v)fresh[k]=days[k];else if(Date.now()-r.at>=20000)delete recent[k]}
-    if(s.metadata.fromCache)for(const k in days)if(!(k in fresh))fresh[k]=days[k];
-    for(const k in fresh)if(!(fresh[k]!==days[k]&&k in days&&fresh[k]===days[k])&&!(dirty.has(k))&&!(recent[k]&&Date.now()-recent[k].at<20000)&&fm[k]){if(meta[k])fm[k].s=Math.max(fm[k].s||0,meta[k].s||0);meta[k]=fm[k]}
-    days=fresh;if(sset&&!dirty.has('settings'))settings.daily=sset;saveLocal();
+    if(s.metadata.fromCache)return;clearTimeout(loadT);live=true;
+    for(const k in days){const mine=days[k]||0;
+      if(!(k in fresh)){if(mine>0){fresh[k]=mine;base[k]=0;dirty.add(k)}continue}
+      const r=fresh[k],un=k in base?mine-base[k]:Math.max(0,mine-r);base[k]=r;if(un){fresh[k]=Math.max(0,r+un);dirty.add(k)}}
+    for(const k in fresh){if(!(k in base))base[k]=fresh[k];if(!dirty.has(k)&&fm[k]){if(meta[k])fm[k].s=Math.max(fm[k].s||0,meta[k].s||0);meta[k]=fm[k]}}
+    days=fresh;if(sset&&!dirty.has('settings'))settings.daily=sset;saveLocal();if(dirty.size)flush();else setStatus('saved');
     if(total()!==shown)drawPage(0);if($('sheet').classList.contains('on'))stats();
   },()=>{clearTimeout(loadT);col=null;setStatus('local')});
 }catch(e){setStatus('local')}})();
