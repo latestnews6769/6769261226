@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798027012';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798546222';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -434,7 +434,7 @@ const dev=n=>String(n).replace(/\d/g,c=>'०१२३४५६७८९'[c]);
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],W=['S','M','T','W','T','F','S'];
 const dshort=d=>d.getDate()+' '+M[d.getMonth()];
 const isKey=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
-const MANTRA='<p class="v">णमो अरिहंताणं<br>णमो सिद्धाणं<br>णमो आयरियाणं<br>णमो उवज्झायाणं<br>णमो लोए सव्वसाहूणं</p><p class="v2">एसो पंच णमोक्कारो, सव्व पावप्पणासणो।<br>मंगलाणं च सव्वेसिं, पढमं हवइ मंगलं॥</p>';
+const MANTRA='<p class="v">णमो अरिहंताणं<br>णमो सिद्धाणं<br>णमो आयरियाणं<br>णमो उवज्झायाणं<br>णमो लोए सव्वसाहूणं</p>';
 const PER=9,PPC=12; // 9 Navkar a page, 12 pages a chapter = 108
 const ORN='<svg class="orn" viewBox="0 0 90 10" fill="none" stroke="currentColor"><path d="M0 5h36M54 5h36"/><circle cx="45" cy="5" r="3"/></svg>';
 
