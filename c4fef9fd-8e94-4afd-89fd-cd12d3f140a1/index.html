@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798598244';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798599980';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
 </head>
 <body>
 
@@ -75,7 +75,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 .nav .ret[hidden]{display:none}
 .page{overflow-y:auto;overscroll-behavior:contain;margin:8px -8px;padding:0 8px;scroll-behavior:smooth}
 .text{max-width:30em;width:100%;margin:0 auto;text-align:center;transition:opacity .16s,transform .16s;padding:10px 0 24px}
-.blk{padding:6px 0;border-bottom:1px solid var(--rule)}
+.blk{padding:36px 0;border-bottom:1px solid var(--rule)}
 .blk:last-of-type{border-bottom:0}
 .tick{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;cursor:pointer;color:var(--mute);font-size:17px;margin:4px 0}
 .tick input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:1.6px solid var(--mute);border-radius:4px;background:var(--sheet);display:grid;place-items:center;cursor:pointer;flex:none}
