@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798617372';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
+<script>(()=>{const B='1798641194';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
 </head>
 <body>
 
@@ -146,7 +146,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover.on{display:block}
 #cover .cvbar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
 #cover .cvbar b{color:var(--cvink)}
-#cvPg{position:fixed;left:0;right:0;bottom:0;z-index:1;background:var(--cvsoft);border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:12px;line-height:18px;padding:6px 20px max(6px,env(safe-area-inset-bottom));text-align:center;font-variant-numeric:tabular-nums}
+#cvPg{display:block;margin-top:8px;font-size:11px;opacity:.75}
 #cover .cvbar{position:sticky;top:0;z-index:1}
 #cover .cvbar a{color:var(--cvmute);text-decoration:none;padding:4px 0}
 #cover .cvbar a.on{color:var(--cvink);font-weight:600}
@@ -155,7 +155,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover ol,#cover ul{padding-left:22px}#cover li{margin:4px 0}
 #cover .rel a{display:inline-block;margin:0 14px 8px 0}
 #cover .nxt{margin-top:28px;font-weight:600}
-#cover .cvud{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom));display:grid;gap:8px;z-index:2}
+#cover .cvud{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:8px;z-index:2}
 #cover .cvud button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cvrule);background:var(--cvsoft);color:var(--cvmute);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #cover .cvfoot{border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:13px;padding:18px 20px 64px;text-align:center}
 
@@ -166,7 +166,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover pre{background:var(--cvsoft);border:1px solid var(--cvrule);border-radius:6px;padding:14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 #cover table{border-collapse:collapse;font-size:14px}#cover td,#cover th{border:1px solid var(--cvrule);padding:6px 12px;text-align:left}
 </style>
-<div id="cover" aria-hidden="true"><nav class="cvbar" id="cvNav"></nav><article id="cvA"></article><div class="cvud"><button data-sc="top" aria-label="Back to top">↑</button><button data-sc="bot" aria-label="Go to end">↓</button></div><footer class="cvfoot">DSA Notes · Practice notes for coding interviews · Arrays · Searching · Sorting · Graphs · Dynamic Programming</footer><div id="cvPg">Page <span id="cvN">0</span></div></div>
+<div id="cover" aria-hidden="true"><nav class="cvbar" id="cvNav"></nav><article id="cvA"></article><div class="cvud"><button data-sc="top" aria-label="Back to top">↑</button><button data-sc="bot" aria-label="Go to end">↓</button></div><footer class="cvfoot">DSA Notes · Practice notes for coding interviews · Arrays · Searching · Sorting · Graphs · Dynamic Programming<small id="cvPg">© DSA Notes · build <span id="cvN">0</span></small></footer></div>
 <style>
 .pgb{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:36px;padding:0 8px;cursor:pointer;text-decoration:underline dotted var(--rule);text-underline-offset:4px}
 .gd{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.25);display:grid;place-items:end center;padding:0 12px max(12px,env(safe-area-inset-bottom))}
@@ -683,11 +683,11 @@ const TOP=[
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const CATS=['Arrays','Searching','Sorting','Graphs','Dynamic Programming'];
 let cvI=0;
-// taps made on the notes page: a running total at its foot that looks like a page number. Kept by day and device in the day's record (nt),
+// taps made on the notes page: a running total in the small print at the very end of the page, as a build number (asked for: hidden). Kept by day and device in the day's record (nt),
 // so it is saved and synced with the main count and never starts again. The main count gets each tap as well.
 const DEV=(()=>{try{let d=localStorage.getItem('navkar-dev');if(!d){d=Math.random().toString(36).slice(2,8)||'dev';localStorage.setItem('navkar-dev',d)}return d}catch(e){return 'dev'}})();
 const cvTotal=()=>{let n=0;for(const k in meta){const q=meta[k].nt;if(q)for(const d in q)n+=q[d]}return n};
-const cvShow=()=>{const e=$('cvN');if(e)e.textContent=fmt(cvTotal())};
+const cvShow=()=>{const e=$('cvN');if(e)e.textContent=cvTotal()};
 const cvAdd=(k,n)=>{const m=mt(k);m.nt=m.nt||{};m.nt[DEV]=(m.nt[DEV]||0)+n};
 const cvMove=()=>{try{const o=JSON.parse(localStorage.getItem('navkar-notes-taps')||'null');if(!o)return;if(isKey(o.d)&&Number(o.n)>0&&o.d in days){cvAdd(o.d,Number(o.n));dirty.add(o.d);saveLocal()}localStorage.removeItem('navkar-notes-taps')}catch(e){}}; // the first version's tally, taken over once
 function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
