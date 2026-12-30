@@ -35,7 +35,7 @@ const api=(c,method,body)=>fetch('https://api.github.com/repos/'+(c.repo||REPO_D
 async function pull(c){const r=await api(c);if(r.status===404){st.sha=null;return {}}
  if(!r.ok)throw new Error(r.status===401||r.status===403?'key not accepted':'GitHub error '+r.status);const j=await r.json();st.sha=j.sha;let d={};try{d=JSON.parse(dec(j.content))}catch(e){}return d&&typeof d==='object'?d:{}}
 /* o.d = how much this device added to the count since it last matched the file; o.n = id, so a repeat is never added twice */
-const applyOps=(d,ops)=>{const seen=Array.isArray(d.__ops)?d.__ops:[];ops.forEach(o=>{if(seen.includes(o.n))return;d[o.col]=d[o.col]||{};if(o.del)delete d[o.col][o.id];else{const v=Object.assign({},o.v),was=d[o.col][o.id];if(typeof o.d==='number')v.count=Math.max(0,(was&&Number(was.count)||0)+o.d);d[o.col][o.id]=v}seen.push(o.n)});d.__ops=seen.slice(-200);return d};
+const applyOps=(d,ops)=>{const seen=Array.isArray(d.__ops)?d.__ops:[];ops.forEach(o=>{if(seen.includes(o.n))return;d[o.col]=d[o.col]||{};if(o.del)delete d[o.col][o.id];else{const v=Object.assign({},o.v),was=d[o.col][o.id];if(typeof o.d==='number')v.count=Math.max(0,(was&&Number(was.count)||0)+o.d);if(was&&was.nt||v.nt){const a=was&&was.nt||{},b=v.nt||{};v.nt=Object.assign({},a);for(const k in b)v.nt[k]=Math.max(Number(a[k])||0,Number(b[k])||0)}d[o.col][o.id]=v}seen.push(o.n)});d.__ops=seen.slice(-200);return d};
 const emit=(only)=>st.ready&&!st.ops.length&&Object.keys(st.subs).forEach(col=>{const m=st.data[col]||{};const docs=Object.keys(m).map(id=>({id,data:()=>m[id]}));st.subs[col].forEach(f=>{try{f({metadata:{fromCache:false,hasPendingWrites:false},docs})}catch(e){}})});
 async function sync(){const c=cfg();if(!c||!c.token||st.busy)return;st.busy=true;let bad=false;
  try{for(let n=0;n<4;n++){const d=await pull(c);const ops=st.ops.slice();st.ready=true;
@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798616983';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
+<script>(()=>{const B='1798617372';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
 </head>
 <body>
 
@@ -146,7 +146,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover.on{display:block}
 #cover .cvbar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
 #cover .cvbar b{color:var(--cvink)}
-#cvN{font-weight:400;color:var(--cvmute);margin-left:4px;font-variant-numeric:tabular-nums}
+#cvPg{position:fixed;left:0;right:0;bottom:0;z-index:1;background:var(--cvsoft);border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:12px;line-height:18px;padding:6px 20px max(6px,env(safe-area-inset-bottom));text-align:center;font-variant-numeric:tabular-nums}
 #cover .cvbar{position:sticky;top:0;z-index:1}
 #cover .cvbar a{color:var(--cvmute);text-decoration:none;padding:4px 0}
 #cover .cvbar a.on{color:var(--cvink);font-weight:600}
@@ -155,9 +155,9 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover ol,#cover ul{padding-left:22px}#cover li{margin:4px 0}
 #cover .rel a{display:inline-block;margin:0 14px 8px 0}
 #cover .nxt{margin-top:28px;font-weight:600}
-#cover .cvud{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:8px;z-index:2}
+#cover .cvud{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom));display:grid;gap:8px;z-index:2}
 #cover .cvud button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cvrule);background:var(--cvsoft);color:var(--cvmute);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-#cover .cvfoot{border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:13px;padding:18px 20px 40px;text-align:center}
+#cover .cvfoot{border-top:1px solid var(--cvrule);color:var(--cvmute);font-size:13px;padding:18px 20px 64px;text-align:center}
 
 #cover article{max-width:760px;margin:0 auto;padding:22px 20px 60px}
 #cover h1{font:700 30px/1.25 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0 0 6px}
@@ -166,7 +166,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover pre{background:var(--cvsoft);border:1px solid var(--cvrule);border-radius:6px;padding:14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 #cover table{border-collapse:collapse;font-size:14px}#cover td,#cover th{border:1px solid var(--cvrule);padding:6px 12px;text-align:left}
 </style>
-<div id="cover" aria-hidden="true"><nav class="cvbar" id="cvNav"></nav><article id="cvA"></article><div class="cvud"><button data-sc="top" aria-label="Back to top">↑</button><button data-sc="bot" aria-label="Go to end">↓</button></div><footer class="cvfoot">DSA Notes · Practice notes for coding interviews · Arrays · Searching · Sorting · Graphs · Dynamic Programming</footer></div>
+<div id="cover" aria-hidden="true"><nav class="cvbar" id="cvNav"></nav><article id="cvA"></article><div class="cvud"><button data-sc="top" aria-label="Back to top">↑</button><button data-sc="bot" aria-label="Go to end">↓</button></div><footer class="cvfoot">DSA Notes · Practice notes for coding interviews · Arrays · Searching · Sorting · Graphs · Dynamic Programming</footer><div id="cvPg">Page <span id="cvN">0</span></div></div>
 <style>
 .pgb{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:36px;padding:0 8px;cursor:pointer;text-decoration:underline dotted var(--rule);text-underline-offset:4px}
 .gd{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.25);display:grid;place-items:end center;padding:0 12px max(12px,env(safe-area-inset-bottom))}
@@ -452,7 +452,9 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days,meta,settings,base}))}catch(e){}}
 function cleanMeta(o){const m={t:0,u:0,h:{},f:0,l:0,c:[],s:0};if(!o||typeof o!=='object')return m;m.s=Math.max(0,Math.round(Number(o.s)||0));m.t=Math.max(0,Number(o.t)||0);m.u=Math.max(0,Number(o.u)||0);m.f=Number(o.f)||0;m.l=Number(o.l)||0;
  if(o.h&&typeof o.h==='object')for(const k in o.h){const hr=Number(k);if(hr>=0&&hr<24&&Array.isArray(o.h[k]))m.h[hr]=[Math.max(0,Number(o.h[k][0])||0),Math.max(0,Number(o.h[k][1])||0)]}
- if(Array.isArray(o.c))m.c=o.c.filter(Array.isArray).slice(-50).map(x=>[Number(x[0])||0,Number(x[1])||0,Number(x[2])||0]);return m}
+ if(Array.isArray(o.c))m.c=o.c.filter(Array.isArray).slice(-50).map(x=>[Number(x[0])||0,Number(x[1])||0,Number(x[2])||0]);
+ if(o.nt&&typeof o.nt==='object'){const q={};for(const k in o.nt)if(/^\w{1,12}$/.test(k)&&Number(o.nt[k])>0)q[k]=Math.round(Number(o.nt[k]));if(Object.keys(q).length)m.nt=q}return m}
+function ntMerge(a,b){const q=Object.assign({},a&&a.nt);const w=b&&b.nt||{};for(const k in w)q[k]=Math.max(q[k]||0,w[k]);return Object.keys(q).length?q:null}
 function fdur(x){x=Math.round(x||0);if(x<60)return x?'<1 min':'—';const h=Math.floor(x/3600),mi=Math.round((x%3600)/60);return h?h+' h'+(mi?' '+mi+' min':''):mi+' min'}
 function mt(k){return meta[k]||(meta[k]=cleanMeta(null))}
 function note(k,ticks,undos){const m=mt(k),now=Date.now(),hr=new Date().getHours();const b=m.h[hr]||(m.h[hr]=[0,0]);b[0]+=ticks;b[1]+=undos;m.t+=ticks;m.u+=undos;if(ticks){if(!m.f)m.f=now;m.l=now}}
@@ -681,13 +683,15 @@ const TOP=[
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const CATS=['Arrays','Searching','Sorting','Graphs','Dynamic Programming'];
 let cvI=0;
-// taps made on the notes page today: its own small tally beside the title, kept on this device. The main count gets each tap as well.
-const cvTap=()=>{try{const o=JSON.parse(localStorage.getItem('navkar-notes-taps')||'{}');return o.d===key(today0())?Number(o.n)||0:0}catch(e){return 0}};
-const cvShow=()=>{const e=$('cvN');if(e)e.textContent=fmt(cvTap())};
-document.addEventListener('visibilitychange',cvShow);
-const cvAdd=()=>{try{localStorage.setItem('navkar-notes-taps',JSON.stringify({d:key(today0()),n:cvTap()+1}))}catch(e){}cvShow()};
+// taps made on the notes page: a running total at its foot that looks like a page number. Kept by day and device in the day's record (nt),
+// so it is saved and synced with the main count and never starts again. The main count gets each tap as well.
+const DEV=(()=>{try{let d=localStorage.getItem('navkar-dev');if(!d){d=Math.random().toString(36).slice(2,8)||'dev';localStorage.setItem('navkar-dev',d)}return d}catch(e){return 'dev'}})();
+const cvTotal=()=>{let n=0;for(const k in meta){const q=meta[k].nt;if(q)for(const d in q)n+=q[d]}return n};
+const cvShow=()=>{const e=$('cvN');if(e)e.textContent=fmt(cvTotal())};
+const cvAdd=(k,n)=>{const m=mt(k);m.nt=m.nt||{};m.nt[DEV]=(m.nt[DEV]||0)+n};
+const cvMove=()=>{try{const o=JSON.parse(localStorage.getItem('navkar-notes-taps')||'null');if(!o)return;if(isKey(o.d)&&Number(o.n)>0&&o.d in days){cvAdd(o.d,Number(o.n));dirty.add(o.d);saveLocal()}localStorage.removeItem('navkar-notes-taps')}catch(e){}}; // the first version's tally, taken over once
 function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
-  $('cvNav').innerHTML='<b>DSA Notes <span id="cvN">'+fmt(cvTap())+'</span></b>'+CATS.map(c=>'<a href="#" data-cat="'+c+'"'+(c===t.c?' class="on"':'')+'>'+c+'</a>').join('');
+  $('cvNav').innerHTML='<b>DSA Notes</b>'+CATS.map(c=>'<a href="#" data-cat="'+c+'"'+(c===t.c?' class="on"':'')+'>'+c+'</a>').join('');
   const rel=TOP.map((x,j)=>j===cvI?'':'<a href="#" data-i="'+j+'">'+x.t+'</a>').join('');
   $('cvA').innerHTML='<p class="crumb">'+t.c+' › '+t.t+'</p><h1>'+t.t+'</h1><p class="meta">'+t.c+' · Practice notes · 5 min read</p>'
    +'<p>'+t.intro+'</p><h2>Intuition</h2><p>'+t.idea+'</p><h2>Algorithm</h2><ol>'+t.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
@@ -697,7 +701,7 @@ function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
    +'<h2>Practice problems</h2><ul class="probs">'+t.probs.map(p=>'<li><a href="#">'+p+'</a></li>').join('')+'</ul>'
    +'<h2>Related topics</h2><p class="rel">'+rel+'</p>'
    +'<p class="nxt"><a href="#" data-i="'+(cvI+1)+'">Next: '+TOP[(cvI+1)%TOP.length].t+' →</a></p>';
-  $('cover').scrollTop=0}
+  $('cover').scrollTop=0;cvShow()}
 function cover(){
   clearTimeout(tickT);tickT=null;
   if($('cover').classList.contains('on'))return;
@@ -710,7 +714,7 @@ const covered=()=>$('cover').classList.contains('on');
 const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,.mkc,input,select,label,.sheet,.gd');
 // on the notes: links switch topic; a single tap or click adds 1 Navkar (after a short pause: a quick double tap is still 1, 3 cancel it, 4 open the counter)
 let addT=null,lastTouch=0;
-function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}cvAdd()}
+function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;cvAdd(key(today0()),1);turn(1,true);cvShow();try{getSelection().removeAllRanges()}catch(e){}}
 function queueAdd(ms){clearTimeout(addT);addT=setTimeout(addOne,ms||340)}
 $('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
   if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
@@ -858,7 +862,7 @@ setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>120
 const flushTime=()=>{if(!tDirty)return;tDirty=false;touch(key(today0()))};
 setInterval(flushTime,60000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTime()});addEventListener('pagehide',flushTime);
-applyView();loadLocal();drawPage(0);
+applyView();loadLocal();cvMove();drawPage(0);
 (async()=>{try{
   if(!window.claude||!claude.use){setStatus('local');return}
   const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u?await u.id():null;
@@ -871,9 +875,9 @@ applyView();loadLocal();drawPage(0);
     for(const k in days){const mine=days[k]||0;
       if(!(k in fresh)){if(mine>0){fresh[k]=mine;base[k]=0;dirty.add(k)}continue}
       const r=fresh[k],un=k in base?mine-base[k]:Math.max(0,mine-r);base[k]=r;if(un){fresh[k]=Math.max(0,r+un);dirty.add(k)}}
-    for(const k in fresh){if(!(k in base))base[k]=fresh[k];if(!dirty.has(k)&&fm[k]){if(meta[k])fm[k].s=Math.max(fm[k].s||0,meta[k].s||0);meta[k]=fm[k]}}
+    for(const k in fresh){if(!(k in base))base[k]=fresh[k];const q=ntMerge(meta[k],fm[k]);if(q){mt(k).nt=q;if(fm[k])fm[k].nt=q}if(!dirty.has(k)&&fm[k]){if(meta[k])fm[k].s=Math.max(fm[k].s||0,meta[k].s||0);meta[k]=fm[k]}}
     days=fresh;if(sset&&!dirty.has('settings'))settings.daily=sset;saveLocal();if(dirty.size)flush();else setStatus('saved');
-    if(total()!==shown)drawPage(0);if($('sheet').classList.contains('on'))stats();
+    cvShow();if(total()!==shown)drawPage(0);if($('sheet').classList.contains('on'))stats();
   },()=>{clearTimeout(loadT);col=null;setStatus('local')});
 }catch(e){setStatus('local')}})();
 }
