@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798614985';try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(m&&m[1]!==B){const k='nk-upd';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+location.hash)}}}).catch(()=>{})}catch(e){}})();</script>
+<script>(()=>{const B='1798615305';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
 </head>
 <body>
 
@@ -703,22 +703,23 @@ function cover(){
 const uncover=()=>{clearTimeout(addT);addT=null;$('cover').classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}};
 const covered=()=>$('cover').classList.contains('on');
 const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,.mkc,input,select,label,.sheet,.gd');
-// on the notes: links switch topic; double-click adds 1 Navkar (after a short pause, so a triple-click can cancel it)
+// on the notes: links switch topic; a single tap or click adds 1 Navkar (after a short pause: a quick double tap is still 1, 3 cancel it, 4 open the counter)
 let addT=null,lastTouch=0;
 function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}const v=$('cvViews');if(v)v.textContent=cvViews().toLocaleString('en-IN')}
-function queueAdd(){clearTimeout(addT);addT=setTimeout(addOne,450)}
+function queueAdd(ms){clearTimeout(addT);addT=setTimeout(addOne,ms||340)}
 $('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
   if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
 // desktop
-addEventListener('dblclick',e=>{if(isHid())return;if(Date.now()-lastTouch<700)return;if(covered()){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();queueAdd();return}if(skip(e))return;e.preventDefault();cover()});
+addEventListener('dblclick',e=>{if(isHid())return;if(Date.now()-lastTouch<700)return;if(covered()){e.preventDefault();return}if(skip(e))return;e.preventDefault();cover()});
 let cseq=0,clast=0;addEventListener('click',e=>{if(!covered()||(e.target.closest&&e.target.closest('button'))){cseq=0;return}const n=Date.now();cseq=n-clast<420?cseq+1:1;clast=n;const k=Math.max(cseq,e.detail||0);
-  if(k>=3){clearTimeout(addT);addT=null}if(k>=4){e.preventDefault();cseq=0;uncover()}});
+  if(k>=3){clearTimeout(addT);addT=null}if(k>=4){e.preventDefault();cseq=0;uncover();return}
+  if(k<3&&n-lastTouch>700&&!e.target.closest('a'))queueAdd(430)});
 // phone
 let taps=[];addEventListener('touchend',e=>{lastTouch=Date.now();if(isHid()){taps=[];return}if(swiped||skip(e)||(covered()&&e.target.closest&&e.target.closest('button,a'))){taps=[];return}const n=Date.now();if(taps.length&&n-taps[taps.length-1]>330)taps=[];taps.push(n);
   if(!covered()){if(taps.length>=2){e.preventDefault();taps=[];cover()}return}
   if(taps.length===3){e.preventDefault();clearTimeout(addT);addT=null;return}
   if(taps.length>=4){e.preventDefault();taps=[];uncover();return}
-  if(taps.length===2){e.preventDefault();queueAdd()}},{passive:false});
+  e.preventDefault();if(Date.now()-st>700){taps=[];return}queueAdd()},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cover').classList.contains('on'))$('cover').classList.remove('on')});
 
 // go to any page
