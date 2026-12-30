@@ -57,7 +57,7 @@ window.claude={use:k=>{const c=cfg();if(!c||!c.token)return Promise.resolve(null
 window.gsSync={status:()=>st,now:sync,on:()=>!!(cfg()&&cfg().token),token:()=>(cfg()||{}).token||'',off:()=>{localStorage.removeItem(CFG);location.reload()}};
 setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)sync()},20000);addEventListener('focus',()=>{if(cfg())sync()});addEventListener('pageshow',()=>{if(cfg())sync()});
 })();</script>
-<script>(()=>{const B='1798615305';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
+<script>(()=>{const B='1798616983';try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}const up=()=>{const l=document.getElementById('lk');if(l&&!l.hidden)return;try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const B='(\d+)'/);if(l&&!l.hidden)return;if(m&&Number(m[1])>Number(B)){const k='nk-upd2';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}catch(e){}};up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})})();</script>
 </head>
 <body>
 
@@ -146,6 +146,7 @@ setInterval(()=>{if(cfg()&&document.visibilityState==='visible'&&!st.ops.length)
 #cover.on{display:block}
 #cover .cvbar{background:var(--cvsoft);border-bottom:1px solid var(--cvrule);padding:10px 20px;font-size:14px;color:var(--cvmute);display:flex;gap:18px;flex-wrap:wrap}
 #cover .cvbar b{color:var(--cvink)}
+#cvN{font-weight:400;color:var(--cvmute);margin-left:4px;font-variant-numeric:tabular-nums}
 #cover .cvbar{position:sticky;top:0;z-index:1}
 #cover .cvbar a{color:var(--cvmute);text-decoration:none;padding:4px 0}
 #cover .cvbar a.on{color:var(--cvink);font-weight:600}
@@ -680,11 +681,15 @@ const TOP=[
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const CATS=['Arrays','Searching','Sorting','Graphs','Dynamic Programming'];
 let cvI=0;
-function cvViews(){const t=days[key(today0())]||0;return 1200+total()%997+t}
+// taps made on the notes page today: its own small tally beside the title, kept on this device. The main count gets each tap as well.
+const cvTap=()=>{try{const o=JSON.parse(localStorage.getItem('navkar-notes-taps')||'{}');return o.d===key(today0())?Number(o.n)||0:0}catch(e){return 0}};
+const cvShow=()=>{const e=$('cvN');if(e)e.textContent=fmt(cvTap())};
+document.addEventListener('visibilitychange',cvShow);
+const cvAdd=()=>{try{localStorage.setItem('navkar-notes-taps',JSON.stringify({d:key(today0()),n:cvTap()+1}))}catch(e){}cvShow()};
 function renderCover(i){cvI=(i+TOP.length)%TOP.length;const t=TOP[cvI];
-  $('cvNav').innerHTML='<b>DSA Notes</b>'+CATS.map(c=>'<a href="#" data-cat="'+c+'"'+(c===t.c?' class="on"':'')+'>'+c+'</a>').join('');
+  $('cvNav').innerHTML='<b>DSA Notes <span id="cvN">'+fmt(cvTap())+'</span></b>'+CATS.map(c=>'<a href="#" data-cat="'+c+'"'+(c===t.c?' class="on"':'')+'>'+c+'</a>').join('');
   const rel=TOP.map((x,j)=>j===cvI?'':'<a href="#" data-i="'+j+'">'+x.t+'</a>').join('');
-  $('cvA').innerHTML='<p class="crumb">'+t.c+' › '+t.t+'</p><h1>'+t.t+'</h1><p class="meta">'+t.c+' · Practice notes · <span id="cvViews">'+cvViews().toLocaleString('en-IN')+'</span> views</p>'
+  $('cvA').innerHTML='<p class="crumb">'+t.c+' › '+t.t+'</p><h1>'+t.t+'</h1><p class="meta">'+t.c+' · Practice notes · 5 min read</p>'
    +'<p>'+t.intro+'</p><h2>Intuition</h2><p>'+t.idea+'</p><h2>Algorithm</h2><ol>'+t.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
    +'<h2>Example</h2><p>'+esc(t.ex)+'</p><h2>Implementation in C++</h2><pre><code>'+esc(t.cpp)+'</code></pre><h2>Implementation in Python</h2><pre><code>'+esc(t.py)+'</code></pre>'
    +'<h2>Complexity</h2><table><tr><th>Time</th><td>'+t.time+'</td></tr><tr><th>Space</th><td>'+t.space+'</td></tr></table>'
@@ -705,7 +710,7 @@ const covered=()=>$('cover').classList.contains('on');
 const skip=e=>!covered()&&e.target.closest&&e.target.closest('button,.tick,.mk,.mkc,input,select,label,.sheet,.gd');
 // on the notes: links switch topic; a single tap or click adds 1 Navkar (after a short pause: a quick double tap is still 1, 3 cancel it, 4 open the counter)
 let addT=null,lastTouch=0;
-function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}const v=$('cvViews');if(v)v.textContent=cvViews().toLocaleString('en-IN')}
+function addOne(){addT=null;if(!covered())return;const t=total();if(t>=GOAL)return;vp=null;turn(1,true);try{getSelection().removeAllRanges()}catch(e){}cvAdd()}
 function queueAdd(ms){clearTimeout(addT);addT=setTimeout(addOne,ms||340)}
 $('cover').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(e.detail>1)return;
   if(a.dataset.i!=null)renderCover(Number(a.dataset.i));else if(a.dataset.cat){const j=TOP.findIndex(x=>x.c===a.dataset.cat);renderCover(j>=0?j:cvI+1)}});
